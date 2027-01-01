@@ -1,0 +1,7 @@
+Portions adapted from entropy-formula-1324 v1.0.0
+An entropy formula for the growth rate of 1324-avoiding permutations
+Copyright 2026 Adam Benenson
+
+The accompanying Apache License, Version 2.0 applies here to Finite.lean,
+Maps.lean and Conditioning.lean. This notice does not change the licensing
+of any other file. The upstream counting definitions are not included.
