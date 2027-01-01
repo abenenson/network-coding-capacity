@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "Please cite the paper and identify the revision of the formalization used."
+title: "The coding capacity of a network can be irrational (Lean formalization)"
+version: "1.0.0"
+date-released: 2027-01-01
+url: "https://github.com/abenenson/network-coding-capacity/releases/tag/v1.0.0"
+repository-code: "https://github.com/abenenson/network-coding-capacity"
+type: software
+authors:
+  - family-names: Benenson
+    given-names: Adam
+    orcid: "https://orcid.org/0009-0004-9410-929X"
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - formal verification
+  - network coding
+  - information theory
+  - irrational capacity
+  - entropy inequalities
+preferred-citation:
+  type: unpublished
+  title: "The coding capacity of a network can be irrational"
+  authors:
+    - family-names: Benenson
+      given-names: Adam
+      orcid: "https://orcid.org/0009-0004-9410-929X"
+  year: 2027
+  url: "https://github.com/abenenson/network-coding-capacity/blob/v1.0.0/papers/irrational-capacity/irrational-capacity.pdf"

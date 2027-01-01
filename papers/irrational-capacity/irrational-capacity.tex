@@ -1,0 +1,1868 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.05in,top=1in,bottom=1.05in,headheight=22pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage[tt=false,type1=true]{libertine}
+\usepackage[varqu]{zi4}
+\usepackage[libertine]{newtxmath}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage{microtype,booktabs}
+\usepackage[tableposition=top]{caption}
+\captionsetup{skip=0.45\baselineskip}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{titlesec,fancyhdr,xcolor}
+\definecolor{ink}{HTML}{1B2430}
+\definecolor{accent}{HTML}{0E4D64}
+\definecolor{slate}{HTML}{475569}
+\definecolor{warm}{HTML}{914216}
+\definecolor{softbg}{HTML}{F5F7FA}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\urlstyle{same}
+\hypersetup{pdftitle={The coding capacity of a network can be irrational},
+  pdfauthor={Adam Benenson},pdflang={en-US},bookmarksnumbered}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{0.65em}{}
+\titlespacing*{\section}{0pt}{1.35\baselineskip plus 0.25\baselineskip minus 0.1\baselineskip}{0.45\baselineskip}
+\titlespacing*{\subsection}{0pt}{0.9\baselineskip plus 0.2\baselineskip minus 0.1\baselineskip}{0.315\baselineskip}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{\theparagraph}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.45\baselineskip plus 0.15\baselineskip minus 0.1\baselineskip}{0.6em}
+\setlength{\textfloatsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\setlength{\intextsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\setlength{\floatsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{slate}\textsc{Network coding capacity}}
+\fancyhead[R]{}
+\fancyfoot[C]{\footnotesize\color{slate}\thepage}
+\newtheoremstyle{stierthm}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{\itshape}{}{\bfseries\color{ink}}{.}{0.55em}{%
+  \thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\textmd{(#3)}}}
+\newtheoremstyle{stierdef}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{\normalfont}{}{\bfseries\color{ink}}{.}{0.55em}{%
+  \thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\textmd{(#3)}}}
+
+\theoremstyle{stierthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\usepackage{etoolbox}
+\makeatletter
+\newcommand{\keepstatement}{\interlinepenalty=10000 \clubpenalty=10000 \widowpenalty=10000 \predisplaypenalty=10000 \postdisplaypenalty=10000 \@itempenalty=10000 \@beginparpenalty=10000 }
+\makeatother
+\AtBeginEnvironment{theorem}{\keepstatement}
+\AtBeginEnvironment{lemma}{\keepstatement}
+\AtBeginEnvironment{corollary}{\keepstatement}
+\renewenvironment{abstract}{%
+  \begin{center}\begin{minipage}{0.92\linewidth}%
+  {\color{rulegray}\hrule height 0.5pt}\vspace{0.75em}%
+  \small\noindent\textbf{\color{ink}Abstract.}\hspace{0.4em}\ignorespaces
+}{%
+  \par\vspace{0.75em}{\color{rulegray}\hrule height 0.5pt}%
+  \end{minipage}\end{center}\vspace{0.6em}%
+}
+
+% --- Collapse adjoining vertical spaces (single-column article) ---
+\makeatletter
+\newif\ifstierhere
+% A deferred top float replaces the discarded space above the first head.
+% Mark the heading at its end so a break just before its first line
+% cannot strand the mark. Of the two displayed heading levels, only
+% sections have the 0.45 trailing edge. Split a copy at the first
+% possible break to inspect just the first unbreakable text block.
+\newmarks\stiersection
+\newcommand{\stiermark}{%
+  \ifdim\@tempskipb=0.45\baselineskip
+    \marks\stiersection{\the\dimexpr1.35\stierpitch\relax}\nobreak
+  \fi}
+\newcommand{\stiertopsep}{%
+  \begingroup
+    \vbadness=\@M \vfuzz=\maxdimen
+    \setbox\z@=\copy\@outputbox
+    \setbox\tw@=\vsplit\z@ to\z@
+    % An initial colour special can create a break before topskip.
+    \ifdim\wd\tw@=\z@ \setbox\tw@=\vsplit\z@ to\z@ \fi
+    \edef\stierfirst{\splitfirstmarks\stiersection}%
+    \ifx\stierfirst\@empty\else
+      \ifdim\stierfirst>\textfloatsep\textfloatsep=\stierfirst\relax\fi
+    \fi
+    \vskip\textfloatsep
+  \endgroup}
+\newskip\stierafter
+\newdimen\stierpitch
+% A keep penalty or a deferred float can leave a penalty after the skip.
+% Re-expose the same glue without changing either the penalty or the total.
+\newskip\stierprior
+\newcommand{\stiersave}{\stierprior=\z@skip\ifvmode\stierprior=\lastskip\fi}
+\newcommand{\stierrestore}{%
+  \ifdim\stierprior>\z@\vskip-\stierprior\vskip\stierprior\fi}
+\newcommand{\stierpatcherror}{%
+  \PackageError{stier}{Incompatible spacing commands}{Check LaTeX and titlesec versions}}
+% Keep the natural width of structural skips even on pages with tight displays.
+\newcommand{\stiergap}[1]{\addvspace{\dimexpr#1\relax}}
+% A label's write can hide the preceding skip in titlesec's no-break path.
+\newcommand{\stierheadspace}[1]{%
+  \ifdim\lastskip=\z@
+    \nobreak\vskip-\stierafter\vskip\stierafter
+  \fi
+  \stiergap{#1}}
+% Use the statement edge for a display ending a block. Leave displays
+% within running text alone. Compare the full glue including its elasticity.
+\newcommand{\stierdisplayedge}{%
+  \ifvmode
+    \begingroup
+    \edef\stierlast{\the\lastskip}\edef\stierbelow{\the\belowdisplayskip}%
+    \ifx\stierlast\stierbelow
+      \vskip-\lastskip\vskip0.45\baselineskip
+    \fi
+    \endgroup
+  \fi}
+\newcommand{\stiercollapse}{%
+  % Use the body pitch even when the bibliography starts with small type.
+  \stierpitch=\baselineskip
+  \textfloatsep=\dimexpr\textfloatsep\relax
+  \floatsep=\dimexpr\floatsep\relax
+  \patchcmd{\ttls@section}{1.35\baselineskip}{1.35\stierpitch}{}{\stierpatcherror}%
+  \let\ttl@titlespace\stierheadspace
+  \pretocmd{\ttl@straight@ii}{\stierdisplayedge}{}{\stierpatcherror}%
+  \patchcmd{\ttl@straight@ii}{\addvspace}{\stiergap}{}{\stierpatcherror}%
+  \patchcmd{\@cflt}{\vskip\textfloatsep}{\stiertopsep}{}{\stierpatcherror}%
+  \patchcmd{\ttl@straight@ii}{\vspace}
+    {\stiermark\global\stierafter\@tempskipb\addvspace}{}{\stierpatcherror}%
+  % Only a successful in-text placement has two local edges. For a float
+  % between paragraphs, emit the lower edge after the output routine's
+  % penalty so the next block can see it. Deferred floats keep the kernel
+  % textfloatsep and floatsep. Mid-paragraph insertions stay in the line list.
+  \patchcmd{\@addtocurcol}{\vskip\intextsep\box}
+    {\stiergap{\intextsep}\box}{}{\stierpatcherror}%
+  \patchcmd{\@addtocurcol}
+    {\vskip\intextsep\ifnum\outputpenalty<-\@Mii\vskip-\parskip\fi}
+    {\ifnum\outputpenalty<-\@Mii\global\stierheretrue\else\vskip\intextsep\fi}
+    {}{\stierpatcherror}%
+  \pretocmd{\@no@pgbk}{\stiersave}{}{\stierpatcherror}%
+  \apptocmd{\@no@pgbk}{\stierrestore}{}{\stierpatcherror}%
+  \patchcmd{\end@float}{\@endfloatbox}{\@endfloatbox\stiersave}{}{\stierpatcherror}%
+  \apptocmd{\end@float}
+    {\ifstierhere\global\stierherefalse\stiergap{\intextsep}\else\stierrestore\fi}{}{\stierpatcherror}%
+  \@ifpackageloaded{longtable}{%
+    \LTpre=\intextsep \LTpost=\intextsep
+    \patchcmd{\LT@start}{\penalty\z@\vskip\LTpre}
+      {\addpenalty\z@\stiergap{\LTpre}}{}{\stierpatcherror}}{}%
+  % amsthm already uses addvspace at both ends of its lists.
+  \pretocmd{\@trivlist}{\stierdisplayedge}{}{\stierpatcherror}%
+  \pretocmd{\@endparenv}{\stierdisplayedge}{}{\stierpatcherror}%
+  \def\adjust@parskip@nobreak{\stierheadspace{\@topsep}}%
+  \patchcmd{\endabstract}{\vspace{0.6em}}{\addvspace{0.6em}}{}{\stierpatcherror}}
+\AtBeginDocument{\stiercollapse}
+% Keep the proof label and QED machinery. A leading claim shares the label.
+% Keep short in-proof tables with their introduction and conclusion.
+\newcommand{\stierproofhead}{%
+  \stierdisplayedge
+  \begingroup
+    \belowdisplayskip=\belowdisplayshortskip
+    \stierdisplayedge
+  \endgroup
+  \stiergap{0.45\stierpitch}}
+\newcommand{\stiertablepenalty}{}
+\let\stiersmallskip\smallskip
+\AtBeginEnvironment{proof}{%
+  \def\@nbitem{\stierheadspace{\@topsep}}%
+  \def\stiertablepenalty{\addpenalty\@M}%
+  \partopsep\z@skip
+  \let\stierlist\trivlist
+  \def\trivlist{\topsep=0.45\baselineskip\let\trivlist\stierlist\trivlist}%
+  % A bold label opening a proof paragraph is a run-in head.
+  \let\stierenddisplay\]%
+  \protected\def\]{\stierenddisplay\@ifnextchar\textbf{\par\stierproofhead\noindent}{}}%
+  \let\stierbold\textbf
+  \protected\def\textbf{%
+    \ifvmode\if@inlabel\else
+      \stierproofhead%
+    \fi\fi\stierbold}%
+  \def\smallskip{\if@inlabel\else
+    \ifvmode\stierproofhead\else\stiersmallskip\fi
+  \fi}}
+% Body center blocks use float spacing without a list or a trailing lineskip.
+\AfterEndEnvironment{abstract}{%
+  \renewenvironment{center}{\par\stiertablepenalty\if@nobreak\stierheadspace{\intextsep}\else\stiergap{\intextsep}\fi
+    \centering\ignorespaces}
+    {\par\nointerlineskip\stiertablepenalty\stiergap{\intextsep}}}
+\makeatother
+
+\newcommand{\Rlist}{\mathcal R}
+\newcommand{\success}{\Pr(\text{all sinks correct})}
+\newcommand{\ph}{\varphi}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\allwords}{\mathcal W}
+\newcommand{\netH}{\mathcal H}
+\newcommand{\netG}{\mathcal G}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\title{\mdseries\color{ink}The coding capacity of a network can be irrational}
+\author{Adam Benenson\thanks{\raggedright\urlstyle{tt}\href{mailto:adam@adambenenson.com}{adam@adambenenson.com} \textperiodcentered{} Lean~4: \url{https://github.com/abenenson/network-coding-capacity}, v1.0.0.}}
+\date{January 2027}
+\begin{document}
+\maketitle
+\begin{abstract}
+\textquotedblleft Can the coding capacity of a network be irrational?\textquotedblright{}
+asked Dougherty, Freiling and Zeger in 2006.
+Yes. A simple noiseless directed acyclic network with two unicast pairs,
+240 vertices and 651 unit edges has common capacity
+$C=(583+\sqrt5)/16$. For independent uniform messages of length $k$
+and edge words of length $\ell$ over any finite alphabet of size $a\ge2$,
+every code succeeds at all sinks with probability at most $a^{2(C\ell-k)}$.
+One sequence of integer matrices gives zero-error rates tending to $C$
+over every cyclic alphabet and every finite field. We also determine
+the full rate region for unequal message lengths.
+Allowing the number of terminals to vary, we use positive rational
+scaling to show that irrational common zero-error capacities are
+dense in the positive reals. The irrationality
+comes from two inequalities for conditional entropies along paths of
+arbitrary length. Reading the inequalities backwards gives a rule for
+matching strings of coordinates in the codes.
+Lean~4 proves Theorems~\ref{thm:main}, \ref{thm:region} and~\ref{thm:scaling},
+Lemmas~\ref{lem:storage} and~\ref{lem:shares}, and Corollary~\ref{cor:lp}.
+\end{abstract}
+
+\section{Introduction}
+
+Every finite code has rational rate. Even capacity one can go unattained
+\cite[Cor.~12]{dfz}. The same paper asks the question answered here \cite[Sec.~III]{dfz}.
+Cannons, Dougherty, Freiling and Zeger
+\cite[Corollary~IV.6]{cdfz} proved that routing capacity is rational.
+They asked whether coding capacity must be rational, both for linear
+codes and for arbitrary codes \cite[Secs.~I and VI]{cdfz}.
+
+We build two noiseless networks from 61 requests for messages.
+In each case the unrestricted capacity is irrational and equals the
+linear capacity over every finite field. Our converse adapts Chen's
+comparison along chains \cite[Lemma~2]{chen} to count the inputs
+on which all receivers succeed.
+
+Ganz \cite[Theorem~1.1]{ganz1} gives graphs with irrational fractional
+Haemers bound over every finite field of odd characteristic. It is
+the infimum of fitting matrix rank divided by block size. Nunley
+\cite[Theorem~1]{nunley} converts a normalized entropy optimum into
+a broadcast rate, the infimum of broadcast length divided by message length.
+The construction of anadim \cite[Theorem~5]{anadim} turns a broadcast
+rate into a two-unicast capacity. Each reduction needs an irrational
+input to give an irrational output.
+
+\paragraph{Model.}
+We specialize the fractional codes of \cite{dfz} to finite simple acyclic
+digraphs with disjoint nonempty sets of sources and sinks. Sources have
+no incoming edges and sinks have no outgoing edges. Each source holds a
+word in $\Sigma^k$ over a finite alphabet $\Sigma$ of size $a\ge2$.
+The lengths $k,\ell$ are positive integers.
+Each unit edge carries a word in $\Sigma^\ell$, any function of the
+incoming words and local message at its tail. Each sink estimates
+one specified source word from its incoming words. Messages are
+independent and uniform. A code succeeds on an input when every sink
+is correct. Zero error means success on every input.
+An \emph{integer code} uses one integer matrix per encoder and decoder
+over $\Z/a\Z$ or any finite field. Relabelling handles any alphabet of size $a$.
+
+For a fixed alphabet we take the supremum of common rates $k/\ell$
+at zero error and of limiting rates as joint success tends to one.
+Over each finite field we also take the zero-error supremum for
+vector-linear codes. Put
+\[
+ \ph=\frac{1+\sqrt5}{2},\qquad c=\frac1{2\ph}=\frac{\sqrt5-1}{4}.
+\]
+
+\begin{theorem}\label{thm:main}
+The networks $\netG$ of Section~\ref{sec:requests} and $\netH$ of
+Section~\ref{sec:network} are simple unit-edge directed acyclic graphs.
+The last column bounds joint success for every code.
+{\abovedisplayshortskip=\abovedisplayskip
+\belowdisplayshortskip=\belowdisplayskip
+\[
+\begin{array}{c|rr|c|c}
+ &\text{vertices}&\text{edges}&\text{capacity}&\text{success bound}\\
+\hline
+\rule{0pt}{13pt}\netG &99&259&1/(27-c)&a^{\ell-(27-c)k}\\
+\netH &240&651&73/2+c/4=(583+\sqrt5)/16&a^{(73+c/2)\ell-2k}
+\end{array}
+\]}%
+For each network all three suprema equal the displayed irrational
+capacity. Taking the supremum over all finite alphabets of size at
+least two gives the same value.
+For every $\delta>0$ one choice of $k,\ell$ and integer matrices
+achieves zero error within $\delta$ of that capacity simultaneously
+modulo every $a\ge2$ and over every finite field. Neither capacity is
+attained at finite lengths.
+
+In the two-pair network $\netH$, for $1\le\ell\le122$ the largest
+zero-error message length per source on every alphabet is
+$\lfloor (583+\sqrt5)\ell/16\rfloor$. In particular it is 256
+at width seven and 951 at width 26.
+\end{theorem}
+
+With one unicast pair the capacity is the minimum cut \cite{acly},
+an integer for unit edges.
+
+\paragraph{Where the square root enters.}
+Fix the broadcast in $\netG$ and retain the inputs on which everyone
+succeeds. Each demand is then a function of its side information
+\cite[Secs.~2.1 and~3]{anadim}. In this groupcast index-coding problem
+\cite{birk,by,bkl}, 61 receivers request 36 messages. Eight messages
+form two sites of four words each. Following Chen \cite[Lemma~2]{chen},
+we join copies of the two-site law and ask how much uncertainty
+remains at the start of a path given the differences along it.
+
+When the eight words have full joint entropy, the uncertainties
+$a_n,b_n$ for the two kinds of path obey
+\[
+ a_{n+1}+b_{n+1}\le a_n,\qquad b_n\le a_n+b_{n+1}.
+\]
+A positive $b_n-\ph a_n$ would grow by a factor of at least $\ph^2$
+at each step, although the uncertainties stay bounded. An explicit
+error term keeps the bound sharp for dependent words. The argument
+uses paths of unbounded length. Corollary~\ref{cor:lp} shows why
+no fixed finite rational linear program covering all positive
+zero-error rates can give the exact capacity.
+
+For the codes, replace the inequalities by equalities and read them backwards.
+The first matches
+every string of length $n+1$ of either kind to a distinct string
+of the first kind of length $n$. We prove the result for $\netG$
+first, then adapt the requests to control the signals in
+Figure~\ref{fig:track}.
+
+\subsection{Related work}
+Effros, El Rouayheb and Langberg \cite{erl} give a general
+equivalence between network coding and index coding. In $\netG$, one edge carries the common broadcast
+and direct edges bring side information to the sinks.
+
+Appuswamy, Franceschetti, Karamchandani and Zeger exhibited irrational
+\emph{computing} capacities, where a sink asks for a function of
+several messages \cite[Example~3.8 and Remark~3.9]{compute},
+\cite[Theorem~6.3 and Remark~6.6]{linearcompute}. Here each sink asks
+for one of the original messages.
+
+Kamath, Anantharam, Tse and Wang \cite[Theorem~6]{katw} reduce
+multiple-unicast problems to fewer sessions. For two sessions, anadim
+\cite[Theorem~5 and (10a)]{anadim} relates saturation to an index-coding
+threshold and gives an exact capacity formula for a padded network.
+The 61 requests of $\netG$ also determine the circuit in $\netH$.
+We share calculations among its gates to keep the graph small.
+
+Even with two unicast pairs, the distinction between zero and
+vanishing error matters. Peng and Wu \cite[Theorem~1]{pengwu}
+report a network with different rates under these two criteria.
+For our networks the success bounds in Theorem~\ref{thm:main}
+force exponential decay at every fixed rate above capacity.
+
+The fractional Haemers bound uses block fitting matrices over a
+field \cite[Sec.~2]{bc}, extending the minrank approach to index
+coding \cite{by}. The rank values of Ganz \cite[Theorem~1.1]{ganz1},
+\cite[Theorem~A]{ganz2} concern linear codes. Our converse allows
+arbitrary encoders and includes characteristic two.
+
+\section{A broadcast edge and 61 demands}\label{sec:requests}
+
+Write $S\to z$ for a request to recover $z$ from the list $S$.
+A \emph{cell} is a set of assignments on which agreement on $S$
+implies agreement on $z$ for every request. A probability law satisfies
+the requests if its support is a cell. No independence is required
+within a cell.
+
+\subsection{The network \texorpdfstring{$\netG$}{G}}
+
+There are two sites $h=0,1$. At each site take four \emph{frames}
+$A_i,B_i$, four \emph{differences} $D_i^A,D_i^B$, and seven
+\emph{masks} $P_i,M_i,N_i,T$, with $i=0,1$ and just one $T$.
+The names describe the code we will construct. The converse uses
+only the requests. Add two words $w,v$ and four helpers $I,J,V_0,V_1$
+to obtain the list $\allwords$ of 36 words.
+
+Table~\ref{tab:requests} specifies the graph $\netG$ and its request list $\Rlist$.
+The first two groups use two sites. An unmarked variable is at $h$,
+a prime places it at $1-h$, and $j=1-i$. In the final group the site
+is zero. Each target after an arrow has its own sink.
+
+\begin{table}[!htb]
+\centering
+\caption{The 99 vertices and 259 links of $\netG$. Each sink receives
+the relay output and a direct link from each source on the left of its
+arrow. A prime changes the site from $h$ to $1-h$.}
+\label{tab:requests}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.23}
+\newcommand{\reqno}[1]{\refstepcounter{equation}\label{eq:#1}(\theequation)}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}r l rr@{}}
+\toprule
+\multicolumn{4}{c}{%
+$36$ sources $\xrightarrow{\ 36\ }$ encoder $e$
+$\xrightarrow{\ 1\ }$ relay $u$ $\xrightarrow{\ 61\ }$ sinks}\\
+\midrule
+& \textbf{Side information $\to$ demand} & \textbf{Sinks} & \textbf{Direct links}\\
+\midrule
+\multicolumn{4}{l}{\emph{Each site $h$ and index $i$ in $\{0,1\}$, with $j=1-i$}}\\
+\reqno{diff} & $A_i,A'_j\to D_i^A \qquad B_i,B'_j\to D_i^B$ & 8 & 16\\
+\reqno{pn} & $A_i,B_i,A_j\to P_i \qquad B_i,B_j\to N_i$ & 8 & 20\\
+\reqno{m} & $P_j,A_j,B_j,B_i\to M_i \qquad M_i,B_i\to A_i$ & 8 & 24\\
+\reqno{transp} & $P_i,P'_j,D_i^A,D_i^B\to D_j^A$ & 4 & 16\\
+\reqno{transmn} & $M_i,M'_j,D_i^B\to D_i^A \qquad N_i,N'_j,D_i^B\to D_j^B$ & 8 & 24\\
+\midrule
+\multicolumn{4}{l}{\emph{Each site $h$ in $\{0,1\}$}}\\
+\reqno{t} & $N'_1,B'_1,B_0\to T \qquad T,B_0\to B'_0$ & 4 & 10\\
+\reqno{headp} & $N_0,B_0\to B_1 \qquad P'_1,A'_0,D_0^A,D_0^B\to A_0,B_0$ & 6 & 20\\
+\reqno{headm} & $T,N_0\to (D_0^B)' \qquad M_0,T,A_0,B'_0\to B_0$ & 4 & 12\\
+\midrule
+\multicolumn{4}{l}{\emph{Site zero only}}\\
+\reqno{ij} & $w,B_0\to I \quad w,A_0\to J \quad I\to w \quad J\to w$ & 4 & 6\\
+\reqno{boundary} & $J,P_1\to A_0 \qquad J,I,M_0\to A_0$ & 2 & 5\\
+\reqno{v} & $w,v\to V_0,V_1 \quad V_0,V_1\to w \quad V_0\to v \quad V_1\to v$ & 5 & 8\\
+\midrule
+& \textbf{Total} & \textbf{61} & \textbf{161}\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In $\netG$ each word has its own source and each request $S\to z$
+has its own sink demanding $z$. Join all sources to an encoder $e$,
+join $e$ to a relay $u$, and join $u$ to all sinks. Also give each
+sink a direct edge from every source in its side list $S$.
+The three groups in the table contribute $4\cdot9+2\cdot7+11=61$ sinks and
+$4\cdot25+2\cdot21+19=161$ side edges. In the order sources, $e$,
+$u$, sinks, every edge goes forward and no ordered pair repeats.
+There are $36+2+61=99$ vertices and $36+1+61+161=259$ edges.
+
+\subsection{An entropy bound with slack}
+
+We adapt the gluing of adjacent sites and the comparison of conditional
+entropies by exchanging frames for masks from Chen
+\cite[Sec.~2, proof of Lemma~2]{chen}. Here two paths suffice. We
+track their loss in terms of the eight frames and recover part of it
+through the two helpers $V_0,V_1$.
+
+For later use we treat a second list $\Rlist'$ at the same time.
+Change just the following fourteen requests.
+\begin{itemize}
+\item At each site produce each of $P_0,P_1,N_0,N_1$ from
+$A_0,A_1,B_0,B_1$ there.
+\item Produce each of the two $T$'s from $N_1,B_1$ at both sites.
+\item Produce each of $I,J,V_0,V_1$ from $w,v,A_0,B_0$ at site zero.
+\end{itemize}
+These common side lists will allow several outputs to share the same
+incoming edges. In particular the new list for $T$ omits the direct
+input $B_0$.
+
+\begin{lemma}\label{lem:storage}
+Let $X$ be a finite alphabet with $|X|\ge2$. For $\Rlist$ all words
+take values in $X$. For $\Rlist'$ the differences $D^A,D^B$ and
+the words $w,v$ may instead take values in an arbitrary finite
+alphabet $\mathrm{Aux}$. All other words take values in $X$.
+For any law satisfying the respective requests, measure entropy in
+units of $\log |X|$. Let $F$ be the eight frames and
+$\epsilon=8-H(F)$. Then
+\[
+       H(\allwords)\le 9+c-(1-\ph/2)\epsilon .
+\]
+\end{lemma}
+
+Both applications use exactly these cases. For the broadcast we take
+$X=\Sigma^k$. For the two unicast pairs we take $|X|=K$ and use
+$\mathrm{Aux}$ for the larger tuples, padding their alphabets as needed.
+
+\begin{proof}
+We first compare paths of two lengths. Each comparison replaces some
+frames by masks without losing information. The loss in the entropy
+inequality will depend only on the joint deficit of all the frames.
+The two helpers $V_0,V_1$ will let us charge only half that loss
+against the entropy of the payload $(w,v)$.
+
+\paragraph{Joining adjacent sites.}
+Put copies of the four local frames at consecutive integer sites
+ending at zero, with even sites of type zero and odd sites of type one.
+Give each adjacent pair the original frame law in the corresponding
+order. To do this, sample the leftmost site from its marginal, then
+each next site conditionally on the previous one using that pair law.
+At a value of marginal probability zero choose any transition.
+Induction gives the prescribed marginals and pairs, and restricting to
+a shorter interval gives the same construction there. On $m\ge2$ sites
+the chain rule gives joint entropy
+\[
+ \sum_{\text{adjacent pairs}} H(\text{pair})
+ -\sum_{\text{interior sites}} H(\text{site})
+ \ \ge\ (m-1)(8-\epsilon)-4(m-2)=4m-(m-1)\epsilon .
+\]
+The masks $P,M,N$ are functions of one site. The differences and $T$
+are functions of an ordered pair. Evaluate them afresh on each pair
+where needed. For instance $T$ at a site can refer to its left or its
+right neighbour. The two evaluations need not agree. Each use of a
+two-site request below takes all its variables from the same pair.
+
+For $S=A,B$ the path of length $n\ge1$ starts at $S_0(-n)$ and visits
+$S_{r\bmod 2}(-n+r)$ for $0\le r\le n$. Its \emph{head} is its
+first word. Its evidence $E_n^S$ consists of the $n$ forward
+differences $D_{r\bmod 2}^S(-n+r)$ for $r<n$. By \eqref{eq:diff}
+the path alone determines its evidence. Set
+\[
+ a_n=H(A_0(-n)\mid E_n^A),\qquad b_n=H(B_0(-n)\mid E_n^B).
+\]
+At zero use the boundary values
+\[
+ p=H(w\mid F),\qquad a_0=1-p,\qquad b_0=p.
+\]
+All these numbers lie in $[0,1]$, since $I$ determines $w$. We prove
+for $n\ge0$, with $e_n=(n+1)\epsilon$, that
+\begin{equation}\label{eq:rec}
+ a_{n+1}+b_{n+1}\le a_n+e_n,\qquad b_n\le a_n+b_{n+1}+e_n .
+\end{equation}
+
+\paragraph{Paying the deficit once.}
+On the interval $[-n-1,0]$ we replace one frame per target path
+position by a mask. We will check that the resulting $4(n+2)$ words
+recover all the frames and retain the source paths intact.
+Their total correlation, the sum of individual entropies less the
+joint entropy, is then at most $e_n$. Grouping words can only reduce
+this quantity by subadditivity. Applying a function to one group can
+only reduce it too, since the part involving that group is its mutual
+information with the rest. This includes dropping unused words.
+
+Group each source path separately and map it to its head $L_s$ and
+evidence $E_s$. Group the replacement masks together as $G$.
+Writing $L,E$ for the respective tuples, we obtain
+\begin{equation}\label{eq:pay}
+ H(L\mid E,G)\ge \sum_s H(L_s\mid E_s)-e_n .
+\end{equation}
+Indeed $H(L,E,G)\ge\sum_s H(L_s,E_s)+H(G)-e_n$ and
+$H(E,G)\le\sum_s H(E_s)+H(G)$. We will recover the target evidence
+from $E,G$ and then $L$ with the aid of the target heads. Thus the
+sum of the target head entropies, each conditioned on its own evidence,
+bounds $H(L\mid E,G)$ from above. More explicitly, for target
+heads $L'_t$ and evidence $E'_t$ the upper bound is
+\[
+ H(L\mid E,G)\le H((L'_t)_t\mid E,G)
+       \le \sum_t H(L'_t\mid E'_t).
+\]
+
+For $n=2$ all paths end at site zero. Masks are listed from $-2$
+to zero, with $\overleftarrow{T}$ evaluated at $-2$ toward~$-3$.
+{\small
+{\abovedisplayshortskip=\abovedisplayskip
+\belowdisplayshortskip=\belowdisplayskip
+\[
+\begin{array}{@{}c@{\quad}c@{\quad}c@{\qquad}l@{}}
+\text{Source paths} && \text{Target paths} & \text{Replacement masks}\\[3pt]
+\begin{gathered}
+ A_0\to A_1\to A_0\to A_1\\
+ B_0\to B_1\to B_0\to B_1
+\end{gathered}
+&\Longrightarrow& A_0\to A_1\to A_0 & P_1,\ P_0,\ P_1\\[5pt]
+ B_0\to B_1\to B_0 &\Longrightarrow&
+\begin{gathered}
+ A_0\to A_1\to A_0\\
+ B_0\to B_1\to B_0\to B_1
+\end{gathered}
+& \begin{aligned}
+ &(M_0,N_0,\overleftarrow{T}),\\
+ &(M_1,N_1),\ (M_0,N_0)
+\end{aligned}
+\end{array}
+\]\par\stierdisplayedge}}
+\paragraph{Two paths into one, $n>0$.}
+Use both paths from $-n-1$ as sources. At depth $r=1,\ldots,n+1$
+from that start put $i=r\bmod2$ and replace $A_j$ by $P_i$,
+where $j=1-i$. The removed frames form the $A$ path from $-n$.
+The retained $A_i,B_i,B_j$ together with $P_i$ give $M_j$ and
+then $A_j$ by \eqref{eq:m}. On each forward step from depth $r\ge1$
+the two masks $P_i,P'_j$ and both source differences give the target
+difference by \eqref{eq:transp}. On the very first step,
+\eqref{eq:headp} uses the target head $A_0(-n)$, its mask $P_1(-n)$
+and both initial differences to recover the two source heads.
+Equation~\eqref{eq:pay} now gives the first inequality.
+
+\paragraph{One path into two, $n>0$.}
+Use the $B$ path from $-n$ as source. At depth $r=0,\ldots,n$ from
+this start put $i=r\bmod2$ and replace $A_i,B_j$ by $M_i,N_i$.
+Also replace $B_0(-n-1)$ by $T$ at $-n$ evaluated toward $-n-1$.
+The targets are the $A$ path from $-n$ and the $B$ path from $-n-1$.
+
+To reverse the exchange, the retained source head and $T$ restore
+$B_0(-n-1)$ by \eqref{eq:t}. At every depth $M_i,B_i$ restore $A_i$.
+At even depths $N_0,B_0$ restore $B_1$. At an odd depth we have
+$N_1,B_1$ at the current site and all frames at the previous site.
+Thus we can compute $T$ at that previous site facing forward, using
+its $B_0$ for $\Rlist$, or its locally computed $N_1$ and its $B_1$
+for $\Rlist'$, together with the current $N_1,B_1$. This $T$ and
+the previous $B_0$ restore the current $B_0$.
+
+For the evidence, \eqref{eq:transmn} gives both differences on
+each source step. The backward-facing $T$ at $-n$ and $N_0(-n)$
+give the extra forward difference from $-n-1$ by \eqref{eq:headm}.
+On precisely this pair the two target heads and $M_0(-n),T$
+give the source head by the other request in \eqref{eq:headm}.
+This proves the second inequality by \eqref{eq:pay}.
+
+\paragraph{The two endpoints at $n=0$.}
+The chain now has the original two-site law, so we can include $w$
+and the helpers in that law. For the first exchange take the two
+length-one paths, their initial differences $E$ and $G=P_1(0)$.
+Restoration is unchanged. Adding $w$ to the heads increases their
+conditional entropy by at least $p$, since $L,E,G$ are functions of
+$F$. Given $E,G$, the helper $J$ gives $w$ and, by
+\eqref{eq:boundary}, $A_0(0)$, which suffices to recover both heads.
+Hence
+\[
+ a_1+b_1-\epsilon+p\le H(L,w\mid E,G)\le H(J)\le1 .
+\]
+
+For the second exchange take $G=(M_0,N_0,T)$ at zero, with $T$
+facing $-1$, and write $B=B_0(0)$. The exchanged list recovers
+$F$ and its seven words other than $B$ have joint entropy at most
+seven. Thus $H(B\mid G)\ge1-\epsilon$. Since $I$ gives $w$,
+\[
+ 1-\epsilon+p\le H(B,w\mid G)\le H(I)+H(B\mid G,I).
+\]
+Given $G,I$, it suffices to supply $J$ and $B_0(-1)$. Indeed
+\eqref{eq:boundary} gives $A_0(0)$ and \eqref{eq:headm} gives $B$.
+The difference from $-1$ is already determined by $G$, so the
+preceding head costs at most $b_1$. Also
+$H(J\mid I)\le H(J\mid w)=H(J)-H(w)\le1-p$.
+Consequently $p-\epsilon\le H(B\mid G,I)\le 1-p+b_1$.
+These are both inequalities in \eqref{eq:rec} at zero. The argument
+uses the recovery of $w$ from $I$ and from $J$ and works with either
+list of inputs to these two helpers.
+
+\paragraph{Iteration.}
+Set $R_n=b_n-\ph a_n$. The first inequality in \eqref{eq:rec}
+gives $R_{n+1}\ge\ph^2 b_{n+1}-\ph a_n-\ph e_n$.
+Using $b_{n+1}\ge b_n-a_n-e_n$ gives
+$R_{n+1}\ge\ph^2 R_n-\ph^3 e_n$. Since $R_N\le1$,
+\[
+ R_0\le \ph^{-2N}+\ph\epsilon
+ \sum_{n=0}^{N-1}(n+1)\ph^{-2n}
+ \ \longrightarrow\ \ph^3\epsilon .
+\]
+Here $\sum_{n\ge0}(n+1)\ph^{-2n}=(1-\ph^{-2})^{-2}=\ph^2$.
+Substituting $R_0=\ph^2 p-\ph$
+yields $p\le1/\ph+\ph\epsilon$.
+
+Finally $v$ is common to $V_0,V_1$ and together they determine $w$.
+Conditioning on $F$ and separating off $v$ in both terms gives
+\[
+ 2\ge H(V_0\mid F)+H(V_1\mid F)
+ \ge H(w,v\mid F)+H(v\mid F)\ge 2H(w,v\mid F)-p .
+\]
+All words are determined by $F,w,v$. Thus
+\[
+ H(\allwords)\le8-\epsilon+1+p/2
+ \le9+c-(1-\ph/2)\epsilon .
+\]
+The factor $1/2$ is essential here. The possible gain
+$\ph\epsilon$ in the bound on $p$ now costs only
+$\ph\epsilon/2<\epsilon$ when $\epsilon>0$.
+\end{proof}
+
+\subsection{The converse for the broadcast edge}
+
+Following the successful-set argument of anadim
+\cite[Sec.~3, Theorem~4]{anadim}, fix the value on $e\to u$.
+On jointly successful inputs with that
+value, each target is determined by the full side words, since these
+also determine every direct transmission to that sink. On each
+nonempty such cell take the uniform law and measure entropy in units
+of $k\log a$. Lemma~\ref{lem:storage} bounds its size by
+$a^{(9+c)k}$. There are at most $a^\ell$ edge values among $a^{36k}$
+possible assignments. Hence
+\[
+                  \success\le a^{\ell-(27-c)k}.
+\]
+
+\section{Integer codes from finite strings}\label{sec:construction}
+
+We use the equalities suggested by \eqref{eq:rec} to count finite
+strings. Each string carries a sequence of coordinates. A difference
+relates successive coordinates along a string, and a mask relates
+coordinates on matched strings. We truncate at a finite length $d$.
+
+\subsection{Coordinates and matchings}
+
+Take $d\ge1$. For $0\le n\le d$ make $x_n$ strings of type $A$
+and $y_n$ of type $B$, each with positions $0,\ldots,n$.
+Call positions $0$ and $n$ the root and the terminal, respectively.
+Start with $x_d=y_d=2$ and work backwards by
+\begin{equation}\label{eq:strings}
+ x_n=x_{n+1}+y_{n+1},\qquad y_n=x_n+y_{n+1}\qquad(n<d).
+\end{equation}
+At $d=1$ we may instead start with $x_1=y_1=1$.
+Write $\mathcal A_n,\mathcal B_n$ for the sets of strings of length
+$n$. Choose two families of bijections, independently of each other,
+\begin{align*}
+ \mathcal A_{n+1}\sqcup\mathcal B_{n+1}&\longrightarrow\mathcal A_n
+       &&(0\le n<d),\\
+ \mathcal B_n&\longrightarrow\mathcal A_n\sqcup\mathcal B_{n+1}
+       &&(0\le n\le d),
+\end{align*}
+with $\mathcal B_{d+1}$ empty. Thus the first family leaves
+$\mathcal A_d$ unused as an output. Call the two cases of the
+second family the $A$ and $B$ branches, according to the output.
+
+Let $x,y$ count the even positions on all strings of types $A,B$
+respectively, so that
+\[
+ x=\sum_{n=0}^d(\lfloor n/2\rfloor+1)x_n,\qquad
+ y=\sum_{n=0}^d(\lfloor n/2\rfloor+1)y_n,\qquad t=x+y .
+\]
+We have $x\le y$ term by term. Also $y$ is even, including the
+exceptional start at $d=1$, which gives $(x,y,t)=(3,4,7)$.
+
+All 36 words now have $t$ coordinates. In frame $S_i$ at either
+site use one active coordinate for each position of parity $i$ on
+a string of type $S$. Fill the remaining coordinates with padding.
+Odd positions fit since each has a distinct even predecessor.
+All $8t$ frame coordinates, including the padding, are independent
+parameters. Use identical labels at the two sites but separate values.
+Unused coordinates of the other words are zero.
+
+\paragraph{Differences.}
+For each active nonroot position $r$ of $S'_j$, $j=1-i$, include
+in $D_i^S$ the value at position $r-1$ of $S_i$ minus the new value
+on the same string. At a root use just the new value, except that $D_1^A$ omits
+all new roots. Append the terminal values of $S_i$, and for $i=0$
+also append its padding.
+
+For $i=0$ the odd positions correspond exactly to the nonterminal
+even positions, so these entries fill the word. For $D_1^A$ the
+nonroot even positions and odd terminals together count all odd
+positions on $A$ strings. For $D_1^B$ we need $y$ places plus the
+odd terminals. The first matching sends the strings with these
+terminals to distinct $A$ strings, of which there are at most $x$
+by counting roots. Thus each difference fits.
+
+\paragraph{Masks.}
+Each mask is its target frame minus an image of the indicated
+source frames. The following rules specify the image by sending an
+input coordinate to the stated position on its matched string.
+Only the listed coordinates contribute, and each has coefficient one.
+\begin{center}
+\small
+\begin{tabular}{@{}ccccl@{}}
+\toprule
+Mask & Sources & Target & Position & Matching \\
+\midrule
+$P_i$ & $A_i,B_i$ & $A_j$ & $r\mapsto r-1$, $r>0$ & first \\
+$M_i$ & $B_i$ & $A_i$ & $r\mapsto r$ & second, $A$ branch \\
+$N_i$ & $B_i$ & $B_j$ & $r\mapsto r+1$ & second, $B$ branch \\
+$T$ & $B_0$ & $B'_0$ & $r\mapsto r$ & second, $B$ branch \\
+\bottomrule
+\end{tabular}
+\end{center}
+In addition, $M_0$ sends the $t-y$ padding coordinates of $B_0$
+to distinct padding coordinates of $A_0$ in order. There is room
+since $t-x\ge t-y$. This is the only padding used as a mask input.
+
+\paragraph{Payload and helpers.}
+Give $w$ its first $y$ coordinates free and $v$ its first
+$b=t-y/2$ coordinates free, setting the remaining coordinates to zero.
+Use the following concatenations at site zero, with only free parts
+of $w,v$ shown.
+\[
+ I=(w,\text{padding of }B_0),\qquad
+ J=(w,\text{active part of }A_0),\qquad
+ V_i=(v,\text{half }i\text{ of }w).
+\]
+The two halves partition $w$. Each helper has length $t$, and the
+number of free coordinates in the entire assignment is
+\begin{equation}\label{eq:free}
+                 8t+y+b=9t+y/2.
+\end{equation}
+
+\subsection{Verification of the requests}
+
+We check the integer identities before interpreting them in an
+alphabet. Every coordinate above is zero, a parameter, or the
+difference of two parameters. For any side list, join the two
+parameters of each observed difference by an undirected edge, using
+a common vertex of value zero for a single observed parameter.
+If fixing the side list forces a target difference to be fixed under
+all integer variations, its endpoints are connected. Otherwise we
+could add one throughout a component containing just one endpoint
+and avoiding the zero vertex. Summing signed differences along a path gives an
+integer decoder for that coordinate. This argument also handles a
+single target parameter. It suffices to follow variations that leave
+the side list fixed.
+
+\paragraph{Local requests.}
+The frame pairs give the differences. The prescribed frames give
+$P_i,N_i$, and knowing the mask and its sources always gives its
+target by addition. In \eqref{eq:m}, recover $A_i$ from
+$P_j,A_j,B_j$ before forming $M_i$ with $B_i$. In \eqref{eq:t},
+recover $B'_0$ from $N'_1,B'_1$ before forming $T$ with $B_0$.
+For $\Rlist'$ this recovery works at both sites, giving both
+arguments needed for either $T$. Thus the changed inputs suffice.
+
+\paragraph{A depth-one example.}
+Write $u_\ast,v_\ast$ for the length-one strings of types $A,B$ respectively.
+The length-zero strings are $u_1,u_2$ of type $A$ and $v_1,v_2,v_3$
+of type $B$. Thus $(x,y,t)=(3,4,7)$. Choose
+{\abovedisplayshortskip=\abovedisplayskip
+\belowdisplayshortskip=\belowdisplayskip
+\[
+\begin{array}{ll}
+ \text{first matching}& u_\ast\mapsto u_1,\quad v_\ast\mapsto u_2,\\
+ \text{second matching}& v_\ast\mapsto u_\ast,\quad
+ v_1\mapsto u_1,\quad v_2\mapsto u_2,\quad v_3\mapsto v_\ast .
+\end{array}
+\]}%
+Consider \eqref{eq:transp} with $i=1$. The only positive positions
+are the terminals of $u_\ast,v_\ast$. Read them from $D_1^A,D_1^B$ and add
+them back to $P_1$ at $u_1,u_2$, respectively. This recovers all of
+$A_0$, including its padding. No positive even position contributes
+to $P'_0$, so $P'_0=A'_1$. These two frames give $D_0^A$.
+
+\paragraph{Transport along one step.}
+Fixing a difference kills the variations at current terminals and,
+for even input parity, at current padding. Each next nonroot inherits
+the variation of its predecessor. New roots have zero variation
+except for those omitted in $D_1^A$. Fixing a mask makes the target
+variation equal the stated image of the source variations.
+
+For \eqref{eq:transp} fix $P_i,P'_j,D_i^A,D_i^B$.
+On each matched string a positive nonterminal position $r$ first
+moves down to $r-1$ under $P_i$ and then forward to $r$ on the
+target path. Moving first to $r+1$ on the source and then down by
+$P'_j$ gives the same variation. Positive terminals map to terminals and
+have zero variation. A source root ignored by $P_0$ can move to
+position one and then to a new root under $P'_1$. This is precisely
+the root omitted by the target $D_1^A$. In the other direction
+a free new $A$ root is ignored by $P'_0$. Unused strings and
+target padding have zero variation. This proves the whole first
+transport, including the length-zero strings.
+
+For \eqref{eq:transmn} the two offsets are zero on the $A$ branch
+and one on the $B$ branch. Each takes a terminal to a terminal and
+commutes with moving one position forward. Every new $B$ root is
+fixed by the source difference. In the offset-one case new target
+roots have zero variation and a new source root contributes zero at
+position one. On the other branch the respective map is zero.
+The extra padding map of $M_0$ has zero variation at an even input
+because $D_0^B$ fixes that padding. In the step from $i=1$ to $j=0$,
+$D_1^A$ ignores the padding of $A'_0$. Thus both transports hold.
+
+In the request $T,N_0\to(D_0^B)'$ the variation of $B'_0$ under
+fixed $T$ is supported at even positions of strictly longer strings.
+All those positions are nonterminal. The fixed $N_0$ places exactly
+the same variations one position later in $B_1$. The padding of
+$B'_0$ is fixed as well, proving the request in the indicated
+direction.
+
+\paragraph{Heads and helpers.}
+In \eqref{eq:headp}, fixing both initial differences leaves only
+nonterminal active variations at $A_0,B_0$. These move one step to
+$A'_1,B'_1$. With $P'_1$ fixed, the first matching sends them
+injectively into $A'_0$. Fixing $A'_0$ kills them all.
+For the final decoder in \eqref{eq:headm}, the fixed $M_0,T$
+send the two classes of active $B_0$ variations injectively into
+$A_0,B'_0$ respectively. The $M_0$ padding map sends every remaining
+variation to a separate position of $A_0$. Both targets are fixed,
+so $B_0$ is fixed.
+
+The helpers give \eqref{eq:ij} and \eqref{eq:v} directly, and their
+inputs in $\Rlist'$ also suffice. For \eqref{eq:boundary}, $J$
+gives the active part of $A_0$. Its padding is visible in $P_1$,
+or can be restored from $M_0$ by adding the image of the $B_0$
+padding in $I$. This completes the verification for both lists.
+
+One further block will be useful. Take $t=1$, no strings, $x=y=0$
+and $b=1$. All frames are padding, $w$ is zero and $v$ is free.
+Use the full padding map in $M_0$. At site zero we take $J=A_0$
+to match the formal construction, although $P_1$ already gives $A_0$.
+The receiver recovering $w$ can output zero. The preceding checks
+then apply with empty active parts.
+
+\subsection{Broadcasting the residuals}
+
+For an arbitrary assignment of 36 messages of length $t$, keep the
+free coordinates from \eqref{eq:free} and compute the corresponding
+cell point. Broadcast, for every other coordinate, its actual value
+minus its value at that point. This residual vector has length
+\[
+                       \ell=36t-(9t+y/2)=27t-y/2 .
+\]
+A receiver subtracts the residuals on its side words, applies the
+integer cell decoder and adds the residual on its target, using zero
+on free coordinates. The resulting estimate is linear in the
+broadcast and the side words. In $\netG$ each source can send its
+whole message on every outgoing edge since $\ell\ge t$. The encoder
+sends the residual vector to $u$. The relay copies the entire vector
+to each sink, which combines it with the side words.
+Padding short words with zeros gives a zero-error integer code.
+At depth one, $t=7$ and $y=4$ give $\ell=187$, hence rate
+$7/187\approx0.03743$ against capacity $1/(27-c)\approx0.03747$.
+
+\paragraph{Limit and capacity.}
+By \eqref{eq:strings}, $y_n/x_n=f^{\,d-n}(1)$ for
+$f(r)=(1+2r)/(1+r)$. The interval $[1,2]$ is invariant,
+$f(\ph)=\ph$, and $f'(r)\le1/4$ there. Thus each fixed-length ratio
+tends to $\ph$. For the aggregate ratio $y/x$, the weight of length
+$n$ is at most $(\lfloor n/2\rfloor+1)2^{-n}$, since
+$x_n\ge2x_{n+1}$ and $x\ge x_0$. The sum of the tail weights tends
+to zero uniformly in $d$. Hence $y/x\to\ph$, giving
+\[
+       \frac{y}{2t}\longrightarrow\frac{\ph}{2(1+\ph)}=c,
+       \qquad \frac{t}{27t-y/2}\longrightarrow\frac1{27-c}.
+\]
+The success bound for $\netG$ implies
+$(27-c)k\le\ell-\log_a(1-\eta)$ whenever joint error is
+$\eta<1$. Dividing by $\ell\ge1$ and letting $\eta\to0$
+bounds every limiting reliable rate. The integer codes reach this
+bound in the limit even under the field restriction. This proves
+the first row of Theorem~\ref{thm:main}.
+
+\section{Two unicast pairs}\label{sec:network}
+
+We adapt the two-session construction and converse of anadim
+\cite[Theorem~5 and Secs.~4.1 and~4.3]{anadim}, and the share construction of
+\cite[Sec.~2.2, Lemma~2a]{anadim}. We give an explicit 240-vertex graph,
+integer codes that work over every alphabet and the exact optimum at
+widths 1 through 122. Here just seven mixers receive
+a link from the hub. The requests of $\Rlist'$ specify a circuit. Its inputs
+will be the words $X_s$ sent by source $A$ in Figure~\ref{fig:track}.
+Each input has a list of side signals computed from the inputs.
+We first bound the size of a set on which each input can be recovered
+from its own list. In a general network code the mixers need not
+perform these recoveries. A counting argument will turn their
+transmissions into guesses for the inputs.
+
+\subsection{Shares, gates and side signals}\label{sec:circuit}
+
+For each old word $z$ let $d_z$ be the number of requests for it.
+Make $d_z$ shares, one for each request. A single share is the word
+itself. For each of the four frames $A_0(h),B_0(h)$ retain a separate
+word called its \emph{main}, computed from all its shares. In an old
+side list read a word as its main when present, and otherwise as the
+entire tuple of its shares. Call this the expanded list.
+
+Of the 61 shares and four mains, the following 30 are outputs of
+gates.
+\begin{itemize}
+\item Each main takes its own shares as arguments.
+\item Each of the fourteen masks and four helpers takes the expanded
+list of its unique request.
+\item For each of the eight differences the share belonging to
+\eqref{eq:diff} takes the two indicated frames in expanded form and
+all its sibling shares.
+\end{itemize}
+The other 35 shares are inputs. Give each input as side signals its
+siblings and the expanded list of its request. Add two more inputs
+$p,q$. The input $p$ has empty side list and $q$ has side list
+$(p)$. Append $q$ to the side list of each of the five shares of
+$w,v$. In this section $p$ denotes a track index.
+
+Use one calculation vertex for each distinct set of gate arguments,
+with one incoming edge per argument. Give each gate a separate output
+vertex with a single edge to it from its calculation vertex. Read that
+output at this new vertex for all later uses. Read an input at $x_s$.
+Thus several gates may share a calculation, but all uses of any one
+gate depend on just one edge word. The mains come first, then the
+local $P,N$ gates, then $M,T$. The helpers and difference gates
+can be calculated as soon as the mains are available.
+
+\paragraph{The graph $\netH$.}
+Take sources $A,B$ with sinks $A',B'$ demanding their respective
+messages, and a hub with one incoming edge from $A$. For every one
+of the 37 inputs $s$ add five
+vertices $x_s,y_s,m_s,n_s,r_s$ and the nine edges
+{\abovedisplayshortskip=\abovedisplayskip
+\belowdisplayshortskip=\belowdisplayskip
+\[
+\begin{array}{lll}
+ A\to x_s & x_s\to r_s & r_s\to B'\\
+ B\to y_s & y_s\to m_s & y_s\to A'\\
+ m_s\to n_s & n_s\to r_s & n_s\to A'.
+\end{array}
+\]}%
+Include the circuit above. Give each $m_s$ one edge from each vertex
+on its side list. Give the hub one edge to each of $m_p,m_q$ and the
+five mixers for shares of $w,v$. These are all the edges.
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+  x=1pt,y=1pt,font=\small,text=ink,
+  terminal/.style={draw=ink,minimum width=26pt,minimum height=20pt,inner sep=1pt},
+  signal/.style={circle,draw=ink,minimum size=24pt,inner sep=0pt},
+  edge/.style={draw=ink,line width=.65pt,-{Stealth[length=4.5pt,width=3.8pt]}},
+  note/.style={font=\footnotesize,inner sep=1pt}]
+\draw[slate] (40,-18) rectangle (380,138);
+\node at (210,150) {\textbf{One track \(s\) of 37}};
+\node[terminal] (A) at (0,120) {$A$};
+\node[terminal] (B) at (0,0) {$B$};
+\node[terminal] (hub) at (0,80) {hub};
+\node[terminal] (outA) at (410,0) {$A'$};
+\node[terminal] (outB) at (410,120) {$B'$};
+\node[signal] (x) at (75,120) {$x_s$};
+\node[signal] (y) at (75,0) {$y_s$};
+\node[signal] (m) at (180,35) {$m_s$};
+\node[signal] (n) at (270,35) {$n_s$};
+\node[signal] (r) at (355,120) {$r_s$};
+\draw[edge] (A) -- (x);
+\draw[edge] (x) -- (r);
+\draw[edge] (r) -- (outB);
+\draw[edge] (B) -- (y);
+\draw[edge] (y) -- (m);
+\draw[edge] (y) -- (outA);
+\draw[edge] (m) -- (n);
+\draw[edge] (n) -- (r);
+\draw[edge] (n) -- ([yshift=5pt]outA.west);
+\draw[edge] (A) -- (hub);
+\draw[edge] (hub) -- (m);
+\draw[edge,densely dotted,line width=1pt] (180,80) -- (m);
+\node[note] at (26,130) {$X_s$};
+\node[note] at (26,10) {$Y_s$};
+\node[note] at (225,45) {$W_s$};
+\node[note] at (389,130) {$Q_s$};
+\node[note] at (10,100) {$U$};
+\node[note] at (97,73) {seven tracks only};
+\node[note] at (180,100) {listed inputs $x_t$ and gate outputs};
+\node[note] at (180,88) {one edge per side signal};
+\node[anchor=west,inner sep=0pt] at (-12,-36)
+  {\textbf{Shared circuit}\quad 20 calculations, 30 outputs};
+\node[terminal,minimum width=70pt] (calc) at (130,-58) {calculation};
+\node[signal] (gate) at (260,-58) {$g$};
+\draw[edge] (60,-58) -- (calc);
+\draw[edge] (calc) -- (gate);
+\draw[edge] (gate) -- (322,-58);
+\node[note] at (29,-58) {arguments};
+\node[note] at (206,-50) {one edge};
+\node[note] at (367,-52) {later calculations};
+\node[note] at (367,-64) {or mixers};
+\end{tikzpicture}
+\caption{The two sessions $A\to A'$ and $B\to B'$ adapt the layout
+of anadim \cite[Theorem~5 and Sec.~4.1]{anadim}. Only the five
+circles in the upper frame repeat for every track. The hub receives
+one word $U$ from $A$ and feeds $p,q$ and the five shares of $w,v$.
+The dotted arrow stands for the side edges of Section~\ref{sec:network},
+all derived from $X=(X_t)_t$. Each gate output passes through its
+own vertex $g$ before reuse. Thus $A'$ sees functions of $Y_s,W_s$
+on each track, while $B'$ sees $Q_s$ computed from $X_s,W_s$.}
+\label{fig:track}
+\end{figure}
+
+\begin{table}[!htb]
+\centering
+\captionsetup{position=bottom}
+\small
+\renewcommand{\arraystretch}{1.23}
+\begin{tabular}{@{}lrrr@{}}
+\multicolumn{4}{c}{\textbf{(a) Shared circuit}}\\[2pt]
+\toprule
+Outputs & Calculations & Incoming edges & Output edges\\
+\midrule
+Frame mains &4&12&4\\
+$P,N$ &2&8&8\\
+$M$ &4&16&4\\
+$T$ &1&4&2\\
+$I,J,V_0,V_1$ &1&7&4\\
+$D^A$ shares &4&16&4\\
+$D^B$ shares &4&14&4\\
+\midrule
+Total &20&77&30\\
+\bottomrule
+\end{tabular}
+\par
+\begin{tabular}{@{}lcrrr@{}}
+\multicolumn{5}{c}{\textbf{(b) Side signals for the original mixers}}\\[2pt]
+\toprule
+Old word & $d_z$ & Inputs & Sibling edges & Expanded side edges\\
+\midrule
+$A_0(0),A_0(1)$ & $4,2$ &6&14&25\\
+$A_1$ &1&2&0&4\\
+$B_0$ &3&6&12&28\\
+$B_1$ &1&2&0&4\\
+$D_0^A,D_1^A$ &3&8&16&48\\
+$D_0^B$ &3&4&8&12\\
+$D_1^B$ &2&2&2&10\\
+$w,v$ & $3,2$ &5&8&6\\
+\midrule
+Total &&35&60&137\\
+\bottomrule
+\end{tabular}
+\caption{Edges of the shared circuit and side edges into the original
+35 mixers. Site families include both sites. The last column excludes
+siblings and the extra signal from $q$.}
+\label{tab:edges}
+\end{table}
+
+Table~\ref{tab:edges} counts the circuit and the original side lists.
+For example, each $D_0^A$ has two input shares, each with two siblings.
+Their expanded sides have sizes $2+3+2$ and $2+3$ by
+\eqref{eq:transp} and \eqref{eq:transmn}. The calculation of the
+third share has four arguments. In the table the only common
+calculations are the two local groups of four, the two $T$'s
+together, and the four helpers together. In particular the sibling
+arguments distinguish difference calculations even on the same frame
+pair.
+
+There are $5+5\cdot37+20+30=240$ vertices. The hub, tracks, circuit
+and side lists contribute respectively
+\[
+                (1+7)+9\cdot37+(77+30)+(197+6)=651
+\]
+edges. Each list uses distinct vertices, and the extra six sides
+are $p$ at $q$ and $q$ at five mixers. No ordered pair repeats.
+Place the sources first, then the hub and $x_s,y_s$, then the
+circuit in calculation order, then the $m_s,n_s,r_s$ in that order,
+and last the sinks. This proves acyclicity.
+
+\subsection{Counting input vectors}
+
+\begin{lemma}\label{lem:shares}
+Suppose all inputs and gate outputs take values in a set of size
+$K\ge2$. Fix arbitrary gate functions of their listed arguments.
+If on a set $\mathcal U$ of input vectors every input is a function of
+its side signals, then $|\mathcal U|\le K^{34+c}$.
+\end{lemma}
+
+\begin{proof}
+Assume $\mathcal U$ nonempty. First $p$ and then $q$ must be constant on $\mathcal U$,
+so we may drop both. For each old word $z$ write $T_z$ for its tuple
+of shares and $Z_z$ for its main if present, or $T_z$ otherwise.
+Thus $Z_z$ is a function of $T_z$ and the collection of all tuples
+identifies the input. Given an old request $S\to z$ and a value
+of $Z_S$, list the distinct tuples $T_z$ occurring with this value
+in $\mathcal U$. The list has size at most $K^{d_z-1}$. Indeed the siblings
+and $Z_S$ determine the missing share, by the side recovery for
+an input or the calculation for a gate.
+
+Choose independently for each $z$ a uniformly random ordering of
+its possible tuples. Use the \emph{same} ordering in every request
+for $z$. Given $Z_S$, predict $Z_z$ by applying its defining function
+to the first tuple on the corresponding list. Empty lists can be
+assigned any prediction. For fixed orders the distinct vectors
+$Z=(Z_z)_z$ on which all predictions are right form a cell for
+$\Rlist'$. Every frame, mask and helper takes at most $K$ values.
+Only the differences and $w,v$ can have larger ranges. If the cell
+is nonempty, apply Lemma~\ref{lem:storage} to its uniform law in
+units of $\log K$. In all cases there are at most $K^{9+c}$
+correct vectors.
+
+Fix a vector $\zeta$ in the image of $Z$. Let $m_z(\zeta)$ be the
+number of distinct $T_z$ on its fibre. All these tuples belong to
+every one of the $d_z$ lists at $\zeta$. If the earliest tuple
+in their union lies among these $m_z(\zeta)$ tuples, every prediction
+for $z$ is correct. This has probability at least
+$m_z(\zeta)/(d_z K^{d_z-1})$. Multiplying across $z$ and summing
+over $\zeta$ gives
+\[
+ K^{9+c}\ \ge\
+ \sum_\zeta\prod_z\frac{m_z(\zeta)}{d_z K^{d_z-1}}
+ \ \ge\ \frac{|\mathcal U|}{K^{25}\prod_z d_z}.
+\]
+The last inequality uses $\sum_z(d_z-1)=61-36$ and the fact that
+the product of the projection sizes dominates each fibre size.
+Apply the same bound to $L$ copies of $\mathcal U$ with componentwise maps
+over an alphabet of size $K^L$. Taking $L$th roots and sending
+$L$ to infinity removes the constant $\prod_z d_z$.
+\end{proof}
+
+\subsection{Joint success for an arbitrary code}
+
+Set $K=a^\ell$ and let $\mathcal S$ be the set of successful message
+pairs. Denote the incoming words at the hub, $x_s,y_s,n_s$ by
+$U,X_s,Y_s,W_s$, respectively, and the word from $r_s$ to $B'$ by
+$Q_s$. Use $X,Y,W,Q$ for the corresponding vectors. Absorb any
+recoding of a single incoming word into the function at its next
+destination. In particular all circuit outputs are functions of
+the stated arguments. With $L_s(X)$ the listed side signals, we have
+\[
+       W_s=f_s(U,L_s(X),Y_s),\qquad Q_s=q_s(W_s,X_s),
+\]
+where $f_s$ ignores $U$ off the seven hub edges.
+
+On $\mathcal S$, $Q$ determines the message of $B$ and hence $Y$.
+Now $Y,W$ determine the message of $A$, so $(W,Q)$ identifies
+the pair. Moreover for fixed $U,Q$, the vector $X$ identifies the
+pair since it gives $W$ with the aid of $U,Y$.
+
+For each successful pair put
+\[
+ D=D(W,Q)=\prod_s\bigl|\{z\in\Sigma^\ell:q_s(W_s,z)=Q_s\}\bigr|.
+\]
+It is positive since $X_s$ belongs to each corresponding set. For
+fixed $W$, summing $D(W,Q)$ over all $Q$ counts the $K^{37}$ possible
+vectors of preimages once each. Injectivity therefore gives
+$\sum_{\mathcal S}D\le K^{74}$.
+
+For the reciprocal sum fix $U,Q$, so that $Y$ is known. On each
+track make a table indexed by its local side signals. Compute $W_s$
+for that entry and choose a uniformly random preimage of $Q_s$
+under $q_s(W_s,\cdot)$, using a default if none exists. Use independent
+tables across tracks. For a successful pair the probability that
+every table returns the actual $X_s$ is $1/D$. For fixed tables the
+correctly guessed vectors satisfy Lemma~\ref{lem:shares}, and within
+this class they identify distinct pairs. Taking expectations and
+summing over at most $K^{38}$ classes gives
+$\sum_{\mathcal S}1/D\le K^{38+34+c}$. Cauchy--Schwarz gives the
+first bound below. For the second divide $|\mathcal S|$ by $a^{2k}$.
+\[
+ |\mathcal S|^2\le
+ \Big(\sum_{\mathcal S}D\Big)\Big(\sum_{\mathcal S}1/D\Big)
+ \le K^{146+c},\qquad
+ \success\le a^{(73+c/2)\ell-2k}.
+\]
+
+\paragraph{Randomized codes.}
+Both success bounds in Theorem~\ref{thm:main} allow private or shared
+randomness of finite support, independent of the messages. Collect the
+possibly correlated choices in one seed. Each seed value fixes a
+deterministic code with the same alphabet and lengths. Averaging its
+joint success probability preserves the bound.
+
+\subsection{Sending both messages}
+
+Use the blocks of Section~\ref{sec:construction}. On every track
+$A$ sends $X_s$ and $B$ sends $Y_s$. Initially allocate one fresh
+message symbol to every coordinate of each transmission. We will
+reduce the number of symbols needed on the extra tracks. The
+splitters $x_s,y_s,n_s$ copy their inputs. Each mixer $m_s$ computes
+a value $Z_s$ from its side and any hub transmission, then sends
+$W_s=Z_s+Y_s$. Thus $A'$ obtains $Z_s$ by subtraction. Normally
+$Z_s=X_s$ and $r_s$ sends $Q_s=W_s-X_s$, so $B'$ receives $Y_s$.
+The task is to fit the information required for these operations
+through the single edge into the hub.
+
+\paragraph{The 35 original tracks.}
+Use blocks of width $t$ and interpret each old word as the sum of
+its shares. Each main gate adds the shares of its frame. The masks
+are computed as in the integer construction. Each difference gate
+computes the difference from its two frames and subtracts all the
+siblings of its output share. The helper gates sum the shares of
+$w,v$ and use only their first $y,b$ coordinates respectively,
+where $b=t-y/2$. Thus all gate functions use just the stated
+arguments.
+
+For arbitrary inputs the only constraints needed to realize a cell
+point are that the sum of the $w$ shares vanish on the last $t-y$
+coordinates and the sum of the $v$ shares vanish on the last $y/2$.
+Indeed all frame shares may be chosen freely and the computed
+difference shares enforce the required sums for any sibling values.
+Each of the
+\[
+                       (t-y)+y/2=b
+\]
+possibly nonzero sums is called a residual. Setting them to zero
+by changing one share in each payload bundle leaves every gate
+unchanged. No input share of a frame or difference has a raw payload
+share on its side list. Its side signals therefore agree with this
+corrected point. Its mixer can apply the old request decoder to
+the expanded side, adding shares where needed, then subtract its
+siblings to recover $X_s$.
+
+The five payload mixers recover the active part of their bundle sum
+from $I$, $J$, $(V_0,V_1)$, $V_0$ or $V_1$ according to their
+request. With the residuals from the hub they can restore the rest
+and subtract their siblings as well. Thus $b$ hub symbols suffice
+for the original tracks. In ordinary operation the extra tracks
+$p,q$ also use the hub, sending $X_p,X_q$ through it at a cost of
+two symbols per position.
+
+\paragraph{Two ways to save two hub symbols.}
+Use $\alpha,\beta$ for independent symbols of $A$ and $\xi,\zeta$ for
+symbols of $B$. All ordered pairs below are in track order $(p,q)$.
+We change the operation at selected positions, leaving the
+other positions in ordinary operation.
+
+\emph{Short mode.}
+Take $X=(\alpha,\alpha)$, $Y=(\xi,\zeta)$ on these two tracks and send
+neither extra symbol to the hub. Set $Z=(0,\alpha)$ using the
+edge from $x_p$ to $m_q$, and send $Q=(W_p,W_q-X_q)=(\xi,\zeta)$.
+Sink $A'$ reads $\alpha$ from $Z_q$. This costs $A$ one message
+symbol.
+
+\emph{Long mode.}
+Choose a distinct residual $\rho=\sum_{s\in R}X_s$ for this use, where
+$R$ indexes all shares of one payload at the chosen coordinate.
+That coordinate need not coincide with the selected position on
+the extra tracks, since vertices process full words. Take
+$X=(\alpha,\beta)$, $Y=(\xi,0)$ on the extra tracks and send
+\[
+                     u=\alpha+\beta+\rho
+\]
+through the hub in place of $\alpha,\beta,\rho$. Set
+$Z=(u,u-\alpha)$ using the side of $q$, and write
+$z=u-\alpha=\beta+\rho$. Send
+$Q=(W_p-X_p,W_q)=(\xi+z,z)$. At the chosen payload coordinate each
+mixer $m_s$ for $s\in R$ knows $\beta$ from $x_q$ and uses its
+siblings to compute the first expression below. The corresponding
+processor $r_s$ performs its usual subtraction.
+\[
+ Z_s=-\beta-\sum_{h\in R\setminus\{s\}} X_h=X_s-z,
+ \qquad Q_s=W_s-X_s=Y_s-z .
+\]
+Sink $B'$ reads $z$, subtracts it to get $\xi$ and adds it back to
+each affected $Q_s$ to get $Y_s$. Sink $A'$ sees $u,z$ after
+subtracting $Y$. It obtains $\alpha=u-z$, restores each affected
+$X_s=Z_s+z$, sums them to find $\rho$, then takes $\beta=z-\rho$.
+This costs $B$ one message symbol. All signs work over the integers.
+
+\paragraph{Balancing the two sessions.}
+Use four copies of the width-$t$ block. At disjoint positions on
+the extra tracks use each mode $b+t$ times. Since $t/2\le b\le t$,
+we have $2(b+t)\le4t$ positions needed and $b+t\le4b$ distinct
+residuals needed. The hub load becomes
+\[
+                     4b+8t-4(b+t)=4t.
+\]
+The hub copies that word to the seven designated mixers. Each source
+sends $37(4t)-(b+t)$ independent symbols and the common rate is
+\[
+             37-\frac{b+t}{4t}=\frac{73}{2}+\frac{y}{8t}
+                    \longrightarrow \frac{73}{2}+\frac c4 .
+\]
+These are integer codes. Conversely joint error $\eta<1$ implies
+$2k\le(73+c/2)\ell-\log_a(1-\eta)$. As for $\netG$, this bounds
+every limiting reliable rate.
+Both networks
+therefore have the claimed three suprema. The success bounds also
+give exponential decay in $\ell$ at a fixed positive gap above
+capacity. Both capacities are irrational, whereas every finite
+rate is rational.
+
+\subsection{Short blocks}
+
+The padding block $t=b=1$ with one short operation uses one hub
+symbol. It sends 36 symbols from $A$ and permits 37 from $B$,
+so we fix one of the latter to zero. Two such padding blocks
+with one short and one long operation in total use $6-4=2$
+hub symbols and send 73 symbols per source. At $t=7$, $y=4$,
+$b=5$, use three short and three long operations. They fit in
+seven positions with three distinct residuals, use $5+14-12=7$
+hub symbols and send $37\cdot7-3=256$ symbols per source.
+
+At width 26, two blocks of width seven and six of width two send
+$2\cdot256+6\cdot73=950$ symbols per source. The upper bound is
+$\lfloor26(583+\sqrt5)/16\rfloor=951$. Section~\ref{sec:asymmetric}
+supplies the missing symbol.
+
+\subsection{The full two-pair rate region}\label{sec:region}
+
+How much faster can $A$ send if $B$ slows down? The sum bound alone
+would allow $A$ to send at rate 37 while $B$ sends at rate $36+c/2$.
+In fact at rate 37 for $A$, the largest rate for $B$ is 36.
+The two extra tracks account for this asymmetry.
+For comparison, anadim \cite[Theorem~5a, Sec.~4.3]{anadim}
+determines the full two-session region of a network with acyclic padding.
+
+Fix a finite alphabet $\Sigma$ of size $a\ge2$. Give $A,B$ independent
+uniform words of lengths $m,n\ge0$ and take edge width $\ell>0$.
+The rate pair is $(R_A,R_B)=(m/\ell,n/\ell)$. To use the same code interface,
+pad both words to length $m+n$ with a fixed letter and require both
+full padded words back. Test only the resulting rectangle of inputs.
+An unequal-length code can ignore the suffixes at the sources and
+append them at the sinks. Conversely, padding before encoding and
+taking prefixes after decoding preserves every success. Both operations
+are linear with zero padding over a field.
+
+\begin{theorem}\label{thm:region}
+For $\netH$ the closure of zero-error rate pairs is the polygon
+\[
+ 0\le R_A,R_B\le37,\qquad R_A+R_B\le73+c/2,\qquad 2R_A+R_B\le110.
+\]
+It is also the set of limiting rate pairs with joint error tending to
+zero on $\Sigma$, and, over each fixed finite field, the closure of
+zero-error vector-linear rate pairs. The largest sum in the polygon
+is $73+c/2$. The point $(36+c/2,37)$ is an extreme point.
+\end{theorem}
+
+\begin{proof}
+Write $K=a^\ell$ as before and let $\mathcal S$ consist of the
+successful pairs in the rectangle. The bound
+$|\mathcal S|\le K^{73+c/2}$ used no equality of message lengths.
+For fixed $B$ message, $W$ identifies the first message. For fixed
+$A$ message, $Q$ identifies the second. Thus
+$|\mathcal S|\le K^{37}\min(a^m,a^n)$.
+
+\paragraph{Counting twice on the extra tracks.}
+Fix a second message $\sigma$ and let $\mathcal S_{\sigma}$ be its fibre.
+Write $P_{\sigma}$ for the set of pairs $(W_p,X_p)$ on this fibre.
+For each value $w$ of $W_p$ let $N_w$ be the number of successes
+there and $u_w,v_w$ the respective numbers of distinct $U,X_p$ there.
+Since $p$ has no side signals, $\sigma,U$ determine $W_p$. Hence
+$\sum_w u_w\le K$, and $\sum_w v_w=|P_{\sigma}|$.
+The only side signal of $q$ is $X_p$, so $W_q$ has at most
+$\min(K,u_wv_w)$ values in that class. The other 35 entries of $W$
+give
+\[
+ N_w\le K^{35}\min(K,u_wv_w),\qquad
+ |\mathcal S_{\sigma}|^2\le K^{71}\Big(\sum_w u_w\Big)\Big(\sum_w v_w\Big)
+ \le K^{72}|P_{\sigma}|
+\]
+by Cauchy--Schwarz. Each pair $(W_p,X_p)$ fixes $Q_p$. The 36
+remaining entries of $Q$ then determine $\sigma$, so
+$\sum_{\sigma} |P_{\sigma}|\le K^{38}$. Cauchy--Schwarz again gives
+\[
+ |\mathcal S|^2\le a^n\sum_{\sigma}|\mathcal S_{\sigma}|^2\le a^n K^{110}.
+\]
+Thus the joint success probability $P=|\mathcal S|/a^{m+n}$ satisfies
+\[
+ P\le\min\{a^{37\ell-m},a^{37\ell-n},a^{(73+c/2)\ell-m-n}\},
+ \qquad P^2\le a^{110\ell-2m-n}.
+\]
+Taking logarithms and dividing by $\ell\ge1$ gives all four upper
+bounds in the limit as $P\to1$.
+
+\paragraph{Allocating the two modes.}
+Suppose a layout of width $\ell$ has $d=\ell-2j$ residuals.
+We can send any nonnegative lengths satisfying
+\[
+ m+j\le37\ell,\qquad n\le37\ell,\qquad m+n\le73\ell+j.
+\]
+Use $h=\min(d,37\ell-n)$ long operations and $s=\ell-j-h$ short
+ones. Indeed $s\ge j\ge0$, there are enough residuals, and
+$d+2\ell-2(s+h)=\ell$. The inequalities give $m+s\le37\ell$ and
+$n+h\le37\ell$. Fill unused message positions with zeros.
+
+Take a width-$t$ string block with $t-u$ residuals, so $u/t\to c$
+along the construction. At width $\ell=2tL$ use $r$ double copies
+and fill the remaining positions with width-one padding blocks.
+This gives $j=ur$ for any $0\le r\le L$.
+For a point $(R_A,R_B)$ in the polygon and $\delta>0$, choose $t$ with
+$u/(2t)>c/2-\delta$ and $L$ large enough that $\delta\ell>u+1$.
+Put
+\[
+ m=\lfloor R_A\ell\rfloor,\qquad
+ n=\max(0,\lfloor(R_B-\delta)\ell\rfloor).
+\]
+Choose the largest $r\le L$ with $m+ur\le37\ell$. If $n=0$ the
+sum condition is automatic. If $n>0$ and $r=L$, it follows from
+$R_A+R_B\le73+c/2$. Otherwise $j>37\ell-m-u$ and
+$2m+n\le110\ell-\delta\ell$, so again $m+n\le73\ell+j$.
+Letting $\delta$ tend to zero gives the desired pair. The same integer
+operations work over every cyclic alphabet and every finite field.
+
+Finally $(36+c/2,37)$ meets the two independent bounds on the sum
+and on $R_B$ with equality and satisfies the other bounds. It is
+therefore an extreme point attaining the maximum sum. Both the sum
+and the first coordinate there are irrational. No finite zero-error
+block attains that sum.
+\end{proof}
+
+\subsection{Exact lengths through width 122}\label{sec:asymmetric}
+
+The extra symbol at width 26 comes from treating the two sites
+differently. Only site zero has to satisfy the two requests
+\eqref{eq:boundary}. We can put five entries of $A_0$ beside eight
+entries of $w$ in $J$, provided the other eight entries of $A_0$
+are visible in $P_1$ and recoverable from $I,M_0$.
+
+\paragraph{A width-13 block.}
+Here is the entire layout. Lower-case letters in the next two tables
+name local coordinate groups. A subscript in parentheses gives the
+length, an unmarked letter is one symbol and each star is a fresh
+suffix filling the frame to length 13. All frame entries are free.
+{\abovedisplayshortskip=\abovedisplayskip
+\belowdisplayshortskip=\belowdisplayskip
+\[
+\begin{array}{c|llll}
+\text{site}& A_0 & B_0 & A_1 & B_1\\ \hline
+0 &(a_{(5)},d,e,r_{(6)})&(b_{(5)},\chi_{(3)},f,g,s_{(3)})&
+(h_{(2)},*)&(i_{(3)},*)\\
+1 &(j_{(2)},u_{(11)})&(k_{(2)},\lambda,t_{(10)})&(o,*)&(p,*)
+\end{array}
+\]}%
+Write $i_{12}$ for the first two coordinates of $i$ and $i_3$ for
+the last, and similarly for $\chi$. Each row gives the two differences followed by the
+images to subtract from the targets $A_{1-i'},A_{i'},B_{1-i'}$
+of $P_{i'},M_{i'},N_{i'}$, respectively, where the row index is
+(site, $i'$). The arrow points to the slots to fill. All unspecified
+image entries and difference suffixes are zero. A bar extends a
+group on the right with zeros to the indicated length.
+{\abovedisplayshortskip=\abovedisplayskip
+\belowdisplayshortskip=\belowdisplayskip
+\[
+\begin{array}{c|ll|lll}
+ &D^A&D^B&P&M&N\\ \hline
+00 &(d-o,a,e,r)&(f-p,b,\chi,g,s)&h\gets(e,g)&
+ (a,d,e,r)\gets(b,f,g,\bar s)&i\gets\chi\\
+01 &h&(i,k,\lambda)&a\gets(h,i)&h\gets i_{12}&g\gets i_3\\
+10 &(j-h,u)&(k-i_{12},\lambda-i_3,t)&0&
+ (j,u)\gets(k,\bar t)&p\gets\lambda\\
+11 &o-e&(p-g,b,\chi,f)&j\gets(o,p)&o\gets p&0
+\end{array}
+\]}%
+In $T$ subtract from the opposite $B_0$ the image
+$(k,\lambda)\gets\chi$ at site zero and $f\gets\lambda$ at site one.
+For $w$ leave positions 1 through 8 free. For $v$ leave positions
+1 through 4 and 9 through 13 free. Set the remaining positions to
+zero. Denote the free tuples by $W,Z$ and take
+\[
+ I=(W,f,g,s),\qquad J=(W,a),\qquad V_i=(Z,W^{(i)})\quad(i=0,1),
+\]
+where $W^{(0)},W^{(1)}$ are the two halves of $W$.
+
+\paragraph{Why the requests hold.}
+As in Section~\ref{sec:construction}, subtract two assignments and set
+the side words of the request under consideration to zero.
+The differences and local masks use the specified frames.
+In \eqref{eq:m}, $P_{1-i'}$ and its image inputs restore $A_{i'}$,
+and $M_{i'}$ and $B_{i'}$ do the same. In \eqref{eq:t}, each
+$N_1,B_1$ restores its local $B_0$, so the modified side list
+suffices for $T$. Adding back the image recovers the opposite frame.
+
+For clarity the next display gives the target entries after setting
+just the two indicated masks to zero in each of
+\eqref{eq:transp} and \eqref{eq:transmn}. We omit zero entries.
+The rows have the same order as above.
+{\abovedisplayshortskip=\abovedisplayskip
+\belowdisplayshortskip=\belowdisplayskip
+\[
+\begin{array}{c|lll}
+ &P,P'\ \text{zero}&M,M'\ \text{zero}&N,N'\ \text{zero}\\ \hline
+00 &(e,g)&(f-p,b,g,\bar s)&\chi\\
+01 &(h,i)&i_{12}&(-\lambda,i_3)\\
+10 &0&(k-i_{12},\bar t)&\lambda-i_3\\
+11 &(o-e,p-g)&p-g&(-\chi_{12},-\chi_3)
+\end{array}
+\]}%
+The two differences of the row kill the first column, and $D^B$
+alone kills the other two. In \eqref{eq:headp}, $N_0,B_0$ give $B_1$.
+The opposite $P_1,A_0$ give $(o,p)$ or $(h,i)$, so the two initial
+differences recover the local frames. In \eqref{eq:headm} vanishing
+$T,N_0$ give $(k,\lambda)=\chi=i$ and $t=0$ at site zero. At site
+one they give $f=\lambda=p$ with all other entries of the opposite
+$B_0$ zero. Thus the required opposite difference vanishes.
+For the last request $M_0,A_0$ give $(b,f,g,s)$ or $(k,t)$, and
+$T,B'_0$ give $\chi$ or $\lambda$. The helpers satisfy
+\eqref{eq:ij} and \eqref{eq:v} by projection. In \eqref{eq:boundary},
+$J$ gives $a$, while $P_1$ gives $d,e,r$ directly. Alternatively
+$I$ gives $f,g,s$ to remove their contributions in $M_0$.
+
+\paragraph{Packing the blocks.}
+The same share construction now uses the indicated free positions
+for $w,v$. Their disjoint zero positions give $5+4=9$ residuals.
+Use two copies together, with 11 short and 11 long operations.
+The hub load is $18+52-44=26$ and each source sends
+$37\cdot26-11=951$ symbols, even over a binary alphabet.
+
+More generally, for $1\le\ell\le122$ and nonnegative integer lengths
+$m,n$, there is a single integer construction at that width exactly
+when $(m/\ell,n/\ell)$ lies in the polygon of Theorem~\ref{thm:region}.
+Necessity follows by using the binary alphabet. For sufficiency put
+$j=\max(0,m+n-73\ell)$. The individual and weighted bounds give
+$m+j\le37\ell$ and $n\le37\ell$. By the sum bound,
+\[
+ j\le c\ell/2<17\ell/110,\qquad 17(13j-2\ell)<j.
+\]
+Thus $j\le18$. If $j\le17$, integrality gives $13j\le2\ell$.
+For $j=18$ the same follows because $13j-2\ell$ is even.
+Use $\lfloor j/2\rfloor$ blocks of width 13 and, for odd $j$, one
+of width seven. They occupy $\lceil13j/2\rceil\le\ell$ slots.
+With padding the residual count is $\ell-2j$. The allocation in
+Section~\ref{sec:region} gives both lengths. In particular taking
+$m=n=\lfloor(583+\sqrt5)\ell/16\rfloor$ satisfies all the bounds,
+since three times the common capacity is less than 110.
+This completes Theorem~\ref{thm:main}.
+
+At width 123 the upper bound of 4499 symbols per source would
+require $j=19$. Nine blocks of width 13 and one of width seven need
+124 slots. Whether 4499 is attainable at width 123 is not decided here.
+
+\section{Which numbers occur?}
+In this section $C(N)$ is the common zero-error capacity of a finite
+noiseless network $N$ in the model of Section~1, taking the supremum
+over all finite alphabets of size at least two. We include the rate
+zero by allowing empty
+messages. For comparison, Cannons et al.\ \cite[Theorem~V.1]{cdfz}
+realize every nonnegative rational as a routing capacity in their model.
+
+\begin{theorem}\label{thm:scaling}
+For every positive rational $q$ and every $N$, some simple acyclic
+unit-edge network has capacity $qC(N)$. In particular every interval
+$(a,b)$ with $0\le a<b$ contains an irrational capacity.
+With two unicast pairs one can realize $nC(\netH)+m$ for all integers
+$n\ge1$ and $m\ge0$.
+\end{theorem}
+
+\begin{proof}
+We use lanes between vertices. Each lane is a path of two unit edges
+through its own new relay, so the graph remains simple. The relay can
+copy its input. Conversely the first word on the path determines the
+second, so the head can simulate the relay. This also lets us replace
+an old edge by a single lane without changing capacity.
+
+\paragraph{Multiplication.}
+For a positive integer $n$, replace each edge by $n$ lanes.
+Running $n$ copies in parallel turns
+a $(k,\ell)$ code into an $(nk,\ell)$ code. In reverse, bundle the
+$n$ lane words into one word of length $n\ell$ on each old edge
+to obtain a $(k,n\ell)$ code from a $(k,\ell)$ code.
+Thus the capacity is multiplied by $n$.
+
+\paragraph{Division.}
+For a positive integer $d$, make the old terminals internal vertices.
+Attach $d$ new sources to each old source and $d$ new sinks to each
+old sink. If sink $t$ requested source $i$, new sink $(t,j)$
+requests new source $(i,j)$ for $1\le j\le d$.
+Use $|V(N)|$ lanes for each attachment, directed towards the old
+source or away from the old sink.
+
+Run one copy of a $(k,\ell)$ code per part at total width $d\ell$.
+Each attachment can carry its entire $k$-letter message, since the
+incoming words at any old sink determine its demand and hence
+$k\le |V(N)|\ell$. This gives rate $k/(d\ell)$ per new source.
+Conversely, given a $(k,\ell)$ code on the new network, group the
+$d$ independent words at each old source. It can simulate all its
+incoming attachments. Each old sink can simulate its outgoing
+attachments and recover all $d$ parts. This gives rate $dk/\ell$
+on $N$, proving division by~$d$.
+
+Composing the operations realizes $q=n/d$. Choose a rational $q$
+strictly between $a/C(\netG)$ and $b/C(\netG)$. Then $qC(\netG)$
+is irrational and lies in the required interval.
+
+\paragraph{Keeping two pairs.}
+After multiplying $\netH$ by $n$, add $m$ direct lanes from each
+source to its own sink. These lanes carry $m\ell$ extra letters per
+source in addition to those carried by the multiplied network.
+For the converse take any $(k,\ell)$ code on the enlarged
+network over an alphabet of size $a$. If $k\ge m\ell$, the tuple of
+direct words from each source depends only on its own message and
+takes at most $a^{m\ell}$ values. Some value therefore occurs on a set
+of at least $a^{k-m\ell}$ messages. Choose these sets independently.
+Embed a word of length $k-m\ell$ into each set and supply the fixed
+direct words to the corresponding decoder. Removing the direct lanes
+now leaves a zero-error code of rate $k/\ell-m$ on the multiplied
+network. If $k<m\ell$, the upper bound already follows from
+nonnegativity. Taking suprema proves the formula.
+\end{proof}
+
+\paragraph{A limit of finite linear programs.}
+Dougherty, Freiling and Zeger \cite[Corollary~VI.3]{dfzlp} showed that
+Shannon inequalities and network constraints need not determine coding
+capacity. Chan and Grant \cite[Sec.~V, Proposition~5 and Implications~3--4]{cg}
+used a theorem of Mat\'u\v{s} on information inequalities to show that
+no polyhedral outer bound is tight for their joint region of source
+rates and link capacities on a fixed topology. Here all link capacities
+are fixed at one and we ask for a single common capacity.
+
+\begin{corollary}\label{cor:lp}
+Let $C$ be the common zero-error capacity of either $\netG$ or $\netH$.
+Let $P=\{z\in\mathbb R^d:Dz\le b\}$ have finitely many inequalities,
+with $D,b$ rational, and let $r$ be a rational linear form. Suppose
+that for every zero-error code of positive message length on the chosen
+network some $z\in P$ has $r(z)$ equal to its rate. Then $r(z)>C$
+for some $z\in P$.
+\end{corollary}
+
+\begin{proof}
+Otherwise $C$ would be the supremum of $r(P)$, since the
+positive rates approach $C$. Eliminate the coordinates of $z$ from
+$Dz\le b$ and $t=r(z)$ by pairing each lower bound with each upper
+bound on the coordinate being eliminated. This leaves finitely many
+rational inequalities in $t$. A nonempty set of this form bounded
+above has a rational maximum, contradicting Theorem~\ref{thm:main}.
+\end{proof}
+
+This applies in particular to any such outer bound formed from a fixed
+finite list of rational linear information inequalities, even with
+finitely many auxiliary variables.
+
+\paragraph{Beyond rational scaling.}
+Ganz \cite[Theorem~A]{ganz2} constructs a countable real closed field
+$F$ of infinite transcendence degree. Consider the values
+$\alpha\in F\cap[0,1]$. Each such value is realized as the difference
+between an integer $N$ and the fractional graph rank of a finite simple graph.
+For the fractional Haemers bound this holds over every finite field
+of odd characteristic. A rank bound alone gives no converse for arbitrary
+encoders.
+
+\paragraph{Which entropy optima give broadcast rates?}
+The two noncomputable optima below do not directly supply the input
+to Nunley's reduction \cite[eq.~(1) and Theorem~1]{nunley}. It gives
+broadcast rate $a_0-b_0R$ for rational $a_0,b_0$ with $b_0>0$, where
+$R=\max_{h(E)=1}\min_i F_i(h)$ for rational linear forms $F_i$ on the
+closure of the entropy vectors of finite laws. Here $E$ indexes all
+variables and $h(S)$ is joint entropy on $S$.
+
+O'Keefe \cite[Theorems~B and~4.1, Corollary~4.4]{okeefe} fixes
+$h(Z)=1$ for one variable. In the noncomputable example the generating
+points have rational scores, so finite convex combinations and cost
+increases cannot attain the supremum. By compactness a bounded
+maximizing subsequence would attain it in the limit. Thus $h(E)\to\infty$
+and the score divided by $h(E)$ tends to zero along maximizing sequences.
+Chen \cite[Corollary~8 and Sec.~6.1]{chen} fixes $h(E)=1$ and imposes
+functional dependencies and marginal independences. The noncomputable
+maximum of $h(Y)$ is approximable
+from above, whereas enumerating finite codes approximates zero-error
+capacity from below. Equality would make the value computable.
+
+Chen \cite[Theorem~12]{chen} also realizes every positive real
+approximable from below as the least $d$ with $H(Y)\le d\,p_\Sigma$
+for all finite laws. Here $p_\Sigma$ sums dependency and independence
+costs. Fixing joint entropy leaves this denominator free, so these
+ratios do not directly give Nunley's normalized maximum.
+
+In our networks the same recursion bounds every code and, read
+backwards, builds codes approaching the bound. One irrational value
+then gives a dense set by rational scaling. Which nonnegative real
+numbers occur as common coding capacities of finite noiseless acyclic
+networks with unit edges? Which occur with two unicast pairs?
+
+\titleformat{name=\section,numberless}{\large\bfseries\color{ink}}{}{0pt}%
+  {\raisebox{\baselineskip}[0pt][0pt]{\pdfbookmark[1]{Methods and verification}{methods}}}
+\section*{Methods and verification}
+The author chose the problem, set the goals and the standard of proof, led the research strategy, and built and directed the multi-agent pipeline in which AI systems worked out most of the arguments and wrote the Lean proof. The author takes responsibility for the paper. Trust in the formal results rests on the formal definitions and the Lean kernel.
+Lean~4 proves Theorems~\ref{thm:main}, \ref{thm:region}
+and~\ref{thm:scaling}, Lemmas~\ref{lem:storage} and~\ref{lem:shares},
+and Corollary~\ref{cor:lp}. The proofs use only the standard axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The comparisons with other manuscripts in Section~5 are not formalized.
+
+Import \texttt{NetworkCoding}. See \texttt{THEOREMS.md} for the full map.
+Reliable sequences use a fixed alphabet. In Lemma~\ref{lem:storage} a word
+is one message in a broadcast cell. In Lemma~\ref{lem:shares} the second
+alphabet accommodates tuples of shares, keeping one share as the unit.
+Theorem~\ref{thm:region} also holds in the \texttt{TwoPair.Region.Separate}
+namespace, which proves both translations between input models.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean declarations\\
+\midrule
+Theorem~\ref{thm:main}, broadcast and two pairs &
+  \texttt{GroupNetwork.group\_network\_capacity}, \texttt{two\_pair\_capacity}\\
+\texttt{TwoPair}, widths 1--25 and 26 (951) &
+  \texttt{width\_floor}, \texttt{width\_twenty\_six}\\
+\texttt{TwoPair}, common and unequal, 1--122 &
+  \texttt{width\_floor\_extended}, \texttt{Region.realizes\_iff\_polygon}\\
+Both networks, all alphabets, finite seeds &
+  \texttt{capacity}, \texttt{randomized\_success\_bound}\\
+Lemma~\ref{lem:storage}, frame deficit in both proofs &
+  \texttt{entropy\_bound\_slack}\\
+Lemma~\ref{lem:shares}, counting & \texttt{TwoPair.Sheet.bound}\\
+Theorem~\ref{thm:region}, \texttt{TwoPair.Region} &
+  \texttt{exact\_region}, \texttt{reliable\_region}, \texttt{linear\_region}\\
+Theorem~\ref{thm:scaling}, scaling and density in \texttt{Network} &
+  \texttt{exists\_capacity\_rat}, \texttt{exists\_irrational\_capacity\_between}\\
+Two pairs, counts and demand bijection &
+  \texttt{TwoPair.exists\_affine\_capacity}\\
+Corollary~\ref{cor:lp}, both networks & \texttt{capacity\_lt\_finiteLP}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\titleformat{name=\section,numberless}{\large\bfseries\color{ink}}{}{0pt}%
+  {\raisebox{\baselineskip}[0pt][0pt]{\pdfbookmark[1]{References}{references}}}
+\small
+\begin{thebibliography}{20}
+\setlength{\itemsep}{1.4pt}
+\bibitem{cdfz}
+Jillian Cannons, Randall Dougherty, Chris Freiling and Kenneth Zeger.
+\emph{Network Routing Capacity}.
+IEEE Transactions on Information Theory, 52(3), 777--788, 2006.
+\doi{10.1109/TIT.2005.864474}.
+
+\bibitem{dfz}
+Randall Dougherty, Chris Freiling and Kenneth Zeger.
+\emph{Unachievability of Network Coding Capacity}.
+IEEE Transactions on Information Theory, 52(6), 2365--2372, 2006.
+\doi{10.1109/TIT.2006.874405}.
+
+\bibitem{compute}
+Rathinakumar Appuswamy, Massimo Franceschetti, Nikhil Karamchandani and Kenneth Zeger.
+\emph{Network Coding for Computing: Cut-Set Bounds}.
+IEEE Transactions on Information Theory, 57(2), 1015--1030, 2011.
+\doi{10.1109/TIT.2010.2095070}. arXiv:0912.2820.
+
+\bibitem{linearcompute}
+Rathinakumar Appuswamy, Massimo Franceschetti, Nikhil Karamchandani and Kenneth Zeger.
+\emph{Linear Codes, Target Function Classes, and Network Computing Capacity}.
+IEEE Transactions on Information Theory, 59(9), 5741--5753, 2013.
+\doi{10.1109/TIT.2013.2252052}. arXiv:1101.0085.
+
+\bibitem{ganz1}
+David Ganz. \emph{Algebraically independent projective ranks and fractional
+Haemers bounds}. \href{https://hexagonmath.org/pdf/2612.09264}{Hexagon 2612.09264}, 2026.
+
+\bibitem{ganz2}
+David Ganz. \emph{Real algebraic closure and universality of fractional graph
+ranks}. \href{https://hexagonmath.org/pdf/2612.09426}{Hexagon 2612.09426}, 2026.
+
+\bibitem{chen}
+Ruiyang Chen. \emph{Universal linear images of entropy and rank cones}.
+\href{https://arxiv.org/abs/2612.24922v1}{arXiv:2612.24922v1}, 2026.
+
+\bibitem{nunley}
+Joshua Nunley. \emph{Polynomial-size index graphs for entropy objectives}.
+\href{https://hexagonmath.org/pdf/2612.05511}{Hexagon 2612.05511}, 2026.
+
+\bibitem{okeefe}
+O'Keefe (devinokeefe). \emph{Support Profiles and Finite Attainment
+in Entropy Optimization}. 2026.
+\href{https://github.com/devinokeefe/information-theory/blob/a3a27e26e59063f78e658ed9d396414795594d3e/papers/entropy-optimization/universal-sections-and-noncomputable-optima.pdf}{GitHub, devinokeefe/information-theory, rev.~a3a27e26}. Accessed 31 December 2026.
+
+\bibitem{pengwu}
+Qian Peng and Peiwei Wu. \emph{A Zero-Error Gap for Two Unicast Pairs
+in a Noiseless Directed Acyclic Network}.
+\href{https://hexagonmath.org/pdf/2612.11064v1}{Hexagon 2612.11064v1}, 2026.
+
+\bibitem{anadim}
+anadim. \emph{Undecidable thresholds for noiseless multiple unicast and
+uncomputable capacities in noisy networks}. 2026.
+\href{https://github.com/anadim/information-theory/blob/afdd40a1ec3bff310383716546e023a02926839b/multi-user-channels/network-coding/manuscript/PAPER-NETWORK-CODING.md}{GitHub, anadim/information-theory, rev.~afdd40a1}. Accessed 31 December 2026.
+
+\bibitem{acly}
+Rudolf Ahlswede, Ning Cai, Shuo-Yen Robert Li and Raymond W. Yeung.
+\emph{Network Information Flow}. IEEE Transactions on Information Theory,
+46(4), 1204--1216, 2000. \doi{10.1109/18.850663}.
+
+\bibitem{birk}
+Yitzhak Birk and Tomer Kol.
+\emph{Coding On Demand by an Informed Source (ISCOD) for Efficient
+Broadcast of Different Supplemental Data to Caching Clients}.
+IEEE Transactions on Information Theory, 52(6), 2825--2830, 2006.
+\doi{10.1109/TIT.2006.874540}.
+
+\bibitem{by}
+Ziv Bar-Yossef, Yitzhak Birk, T.~S. Jayram and Tomer Kol.
+\emph{Index Coding With Side Information}. IEEE Transactions on
+Information Theory, 57(3), 1479--1494, 2011. \doi{10.1109/TIT.2010.2103753}.
+
+\bibitem{bkl}
+Anna Blasiak, Robert Kleinberg and Eyal Lubetzky.
+\emph{Broadcasting With Side Information: Bounding and Approximating
+the Broadcast Rate}. IEEE Transactions on Information Theory,
+59(9), 5811--5823, 2013. \doi{10.1109/TIT.2013.2264472}.
+See also \emph{Index coding via linear programming},
+\href{https://arxiv.org/abs/1004.1379v2}{arXiv:1004.1379v2}, 2011.
+
+\bibitem{erl}
+Michelle Effros, Salim El Rouayheb and Michael Langberg.
+\emph{An Equivalence Between Network Coding and Index Coding}.
+IEEE Transactions on Information Theory, 61(5), 2478--2487, 2015.
+\doi{10.1109/TIT.2015.2414926}.
+
+\bibitem{katw}
+Sudeep Kamath, Venkat Anantharam, David Tse and Chih-Chun Wang.
+\emph{The Two-Unicast Problem}. IEEE Transactions on Information Theory,
+64(5), 3865--3882, 2018. \doi{10.1109/TIT.2016.2628797}.
+Theorem numbering follows \href{https://arxiv.org/abs/1506.01105v1}{arXiv:1506.01105v1}.
+
+\bibitem{bc}
+Boris Bukh and Christopher Cox. \emph{On a Fractional Version of Haemers' Bound}.
+IEEE Transactions on Information Theory, 65(6), 3340--3348, 2019.
+\doi{10.1109/TIT.2018.2889108}. \href{https://arxiv.org/abs/1802.00476v2}{arXiv:1802.00476v2}.
+
+\bibitem{dfzlp}
+Randall Dougherty, Chris Freiling and Kenneth Zeger.
+\emph{Networks, Matroids, and Non-Shannon Information Inequalities}.
+IEEE Transactions on Information Theory, 53(6), 1949--1969, 2007.
+\doi{10.1109/TIT.2007.896862}.
+
+\bibitem{cg}
+Terence Chan and Alex Grant. \emph{Dualities Between Entropy Functions and
+Network Codes}. IEEE Transactions on Information Theory, 54(10), 4470--4487,
+2008. Numbering follows \href{https://arxiv.org/abs/0708.4328v1}{arXiv:0708.4328v1}.
+\end{thebibliography}
+\end{document}
