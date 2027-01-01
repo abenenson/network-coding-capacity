@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "NetworkCoding",
+  "theorem_names": [
+    "NetworkCoding.exists_broadcast_network",
+    "NetworkCoding.exists_two_pair_network"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
